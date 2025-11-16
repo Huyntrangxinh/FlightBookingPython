@@ -1,0 +1,151 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Edit Promotion - SkyFlights{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="admin-title mb-0">Edit Promotion: {{ promotion.code }}</h1>
+    <a href="{{ url_for('admin.promotions') }}" class="btn btn-outline-primary">
+        <i class="fas fa-arrow-left me-2"></i>Back to Promotions
+    </a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('admin.edit_promotion', promotion_id=promotion.id) }}">
+            {{ form.hidden_tag() }}
+            
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="code" class="form-label">Promotion Code</label>
+                        {{ form.code(class="form-control" + (" is-invalid" if form.code.errors else "")) }}
+                        {% if form.code.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.code.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <small class="form-text text-muted">A unique code for customers to use during checkout</small>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="discount_percent" class="form-label">Discount Percentage</label>
+                        {{ form.discount_percent(class="form-control" + (" is-invalid" if form.discount_percent.errors else "")) }}
+                        {% if form.discount_percent.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.discount_percent.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <small class="form-text text-muted">Discount percentage (0-100)</small>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="valid_from" class="form-label">Valid From</label>
+                        {{ form.valid_from(class="form-control" + (" is-invalid" if form.valid_from.errors else ""), type="date") }}
+                        {% if form.valid_from.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.valid_from.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="valid_to" class="form-label">Valid To</label>
+                        {{ form.valid_to(class="form-control" + (" is-invalid" if form.valid_to.errors else ""), type="date") }}
+                        {% if form.valid_to.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.valid_to.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="max_uses" class="form-label">Maximum Uses</label>
+                        {{ form.max_uses(class="form-control" + (" is-invalid" if form.max_uses.errors else "")) }}
+                        {% if form.max_uses.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.max_uses.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <small class="form-text text-muted">Maximum number of times this promotion can be used</small>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group mt-4">
+                        <div class="form-check">
+                            {{ form.is_active(class="form-check-input" + (" is-invalid" if form.is_active.errors else "")) }}
+                            <label class="form-check-label" for="is_active">
+                                Active
+                            </label>
+                            {% if form.is_active.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.is_active.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <small class="form-text text-muted d-block">Uncheck to disable this promotion</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-3 bg-light">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2 text-muted">Current Usage</h6>
+                    <p class="mb-0">This promotion has been used <strong>{{ promotion.current_uses }}</strong> times out of maximum <strong>{{ promotion.max_uses }}</strong> uses.</p>
+                </div>
+            </div>
+            
+            <div class="d-flex justify-content-between">
+                <a href="{{ url_for('admin.promotions') }}" class="btn btn-secondary">Cancel</a>
+                {{ form.submit(class="btn btn-primary") }}
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Auto-format promotion code to uppercase
+        const codeInput = document.getElementById('code');
+        if (codeInput) {
+            codeInput.addEventListener('input', function() {
+                this.value = this.value.toUpperCase();
+            });
+        }
+        
+        // Set min date for valid_to to be valid_from
+        const validFromInput = document.getElementById('valid_from');
+        const validToInput = document.getElementById('valid_to');
+        
+        if (validFromInput && validToInput) {
+            validFromInput.addEventListener('change', function() {
+                validToInput.min = this.value;
+            });
+        }
+    });
+</script>
+{% endblock %}

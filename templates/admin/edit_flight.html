@@ -1,0 +1,296 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Edit Flight - SkyFlights{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('admin.flights') }}">Flights</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Edit Flight</li>
+    </ol>
+</nav>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h5 class="card-title mb-0">Edit Flight: {{ flight.flight_number }}</h5>
+        <div>
+            <span class="badge bg-primary me-2">ID: {{ flight.id }}</span>
+            <a href="{{ url_for('admin.flight_fares', flight_id=flight.id) }}" class="btn btn-sm btn-info">
+                <i class="fas fa-tags me-1"></i> Manage Fares
+            </a>
+        </div>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('admin.edit_flight', flight_id=flight.id) }}" id="flight-form">
+            {{ form.hidden_tag() }}
+            
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label for="flight_number" class="form-label">Flight Number</label>
+                    {{ form.flight_number(class="form-control" + (" is-invalid" if form.flight_number.errors else ""), id="flight_number") }}
+                    {% if form.flight_number.errors %}
+                        <div class="invalid-feedback">
+                            {% for error in form.flight_number.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="departure_airport_id" class="form-label">Departure Airport</label>
+                    {{ form.departure_airport_id(class="form-control" + (" is-invalid" if form.departure_airport_id.errors else ""), id="departure_airport_id") }}
+                    {% if form.departure_airport_id.errors %}
+                        <div class="invalid-feedback">
+                            {% for error in form.departure_airport_id.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6">
+                    <label for="arrival_airport_id" class="form-label">Arrival Airport</label>
+                    {{ form.arrival_airport_id(class="form-control" + (" is-invalid" if form.arrival_airport_id.errors else ""), id="arrival_airport_id") }}
+                    {% if form.arrival_airport_id.errors %}
+                        <div class="invalid-feedback">
+                            {% for error in form.arrival_airport_id.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="departure_time" class="form-label">Departure Time</label>
+                    {{ form.departure_time(class="form-control" + (" is-invalid" if form.departure_time.errors else ""), id="departure_time", type="datetime-local") }}
+                    {% if form.departure_time.errors %}
+                        <div class="invalid-feedback">
+                            {% for error in form.departure_time.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6">
+                    <label for="arrival_time" class="form-label">Arrival Time</label>
+                    {{ form.arrival_time(class="form-control" + (" is-invalid" if form.arrival_time.errors else ""), id="arrival_time", type="datetime-local") }}
+                    {% if form.arrival_time.errors %}
+                        <div class="invalid-feedback">
+                            {% for error in form.arrival_time.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="base_price" class="form-label">Base Price ($)</label>
+                    {{ form.base_price(class="form-control" + (" is-invalid" if form.base_price.errors else ""), id="base_price") }}
+                    {% if form.base_price.errors %}
+                        <div class="invalid-feedback">
+                            {% for error in form.base_price.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6">
+                    <label for="total_seats" class="form-label">Total Seats</label>
+                    {{ form.total_seats(class="form-control" + (" is-invalid" if form.total_seats.errors else ""), id="total_seats") }}
+                    {% if form.total_seats.errors %}
+                        <div class="invalid-feedback">
+                            {% for error in form.total_seats.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    <div class="form-text">
+                        {% set allocated_seats = flight.flight_fares|map(attribute='seats_allocated')|sum %}
+                        Current allocated seats: {{ allocated_seats }} / {{ flight.total_seats }}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="airline_id" class="form-label">Airline</label>
+                    {{ form.airline_id(class="form-control" + (" is-invalid" if form.airline_id.errors else ""), id="airline_id") }}
+                    {% if form.airline_id.errors %}
+                        <div class="invalid-feedback">
+                            {% for error in form.airline_id.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6">
+                    <label for="aircraft_type" class="form-label">Aircraft Type</label>
+                    {{ form.aircraft_type(class="form-control" + (" is-invalid" if form.aircraft_type.errors else ""), id="aircraft_type", placeholder="e.g. Boeing 737-800") }}
+                    {% if form.aircraft_type.errors %}
+                        <div class="invalid-feedback">
+                            {% for error in form.aircraft_type.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="d-flex justify-content-between">
+                <a href="{{ url_for('admin.flights') }}" class="btn btn-secondary">Cancel</a>
+                {{ form.submit(class="btn btn-primary") }}
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if flight.flight_fares %}
+<div class="card shadow-sm mt-4">
+    <div class="card-header bg-white">
+        <h5 class="card-title mb-0">Current Fare Classes</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Fare Class</th>
+                        <th>Price</th>
+                        <th>Seats Allocated</th>
+                        <th>Bookings</th>
+                        <th>Available Seats</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for fare in flight.flight_fares %}
+                    <tr>
+                        <td>{{ fare.fare_class.name }}</td>
+                        <td>${{ "%.2f"|format(fare.price) }}</td>
+                        <td>{{ fare.seats_allocated }}</td>
+                        <td>
+                            {% set bookings = booking_query.filter_by(flight_id=flight.id, fare_class_id=fare.fare_class_id, status='confirmed').count() %}
+                            {{ bookings }}
+                        </td>
+                        <td>
+                            {% set available = fare.seats_allocated - bookings %}
+                            {% if available > 10 %}
+                                <span class="text-success">{{ available }}</span>
+                            {% elif available > 0 %}
+                                <span class="text-warning">{{ available }}</span>
+                            {% else %}
+                                <span class="text-danger">{{ available }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <a href="{{ url_for('admin.flight_fares', flight_id=flight.id) }}" class="btn btn-outline-primary mt-3">
+            <i class="fas fa-edit me-1"></i> Manage Fare Classes
+        </a>
+    </div>
+</div>
+{% endif %}
+
+{% if flight.bookings %}
+<div class="card shadow-sm mt-4">
+    <div class="card-header bg-white">
+        <h5 class="card-title mb-0">Bookings for this Flight</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Reference</th>
+                        <th>User</th>
+                        <th>Fare Class</th>
+                        <th>Seat</th>
+                        <th>Status</th>
+                        <th>Payment</th>
+                        <th>Booking Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in flight.bookings|sort(attribute='booking_date', reverse=true) %}
+                    <tr>
+                        <td>{{ booking.booking_reference }}</td>
+                        <td>
+                            {% set user = user_query.filter_by(id=booking.user_id).first() %}
+                            {% if user %}
+                                <a href="{{ url_for('admin.edit_user', user_id=user.id) }}">{{ user.name }}</a>
+                            {% else %}
+                                Unknown
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% set fare_class = fare_class_query.filter_by(id=booking.fare_class_id).first() %}
+                            {{ fare_class.name if fare_class else 'Unknown' }}
+                        </td>
+                        <td>{{ booking.seat_number if booking.seat_number else 'Not assigned' }}</td>
+                        <td>
+                            {% if booking.status == 'confirmed' %}
+                                <span class="badge bg-success">Confirmed</span>
+                            {% elif booking.status == 'pending' %}
+                                <span class="badge bg-warning">Pending</span>
+                            {% else %}
+                                <span class="badge bg-danger">Cancelled</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if booking.payment_status == 'paid' %}
+                                <span class="badge bg-success">Paid</span>
+                            {% else %}
+                                <span class="badge bg-warning">Unpaid</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ booking.booking_date.strftime('%d-%m-%Y %H:%M') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Auto-format flight number to uppercase
+        const flightNumberInput = document.getElementById('flight_number');
+        if (flightNumberInput) {
+            flightNumberInput.addEventListener('input', function() {
+                this.value = this.value.toUpperCase();
+            });
+        }
+        
+        // Ensure arrival time is after departure time
+        const departureTimeInput = document.getElementById('departure_time');
+        const arrivalTimeInput = document.getElementById('arrival_time');
+        
+        if (departureTimeInput && arrivalTimeInput) {
+            departureTimeInput.addEventListener('change', function() {
+                if (arrivalTimeInput.value && new Date(arrivalTimeInput.value) <= new Date(this.value)) {
+                    arrivalTimeInput.value = '';
+                }
+                arrivalTimeInput.min = this.value;
+            });
+            
+            // Set initial min value for arrival time
+            if (departureTimeInput.value) {
+                arrivalTimeInput.min = departureTimeInput.value;
+            }
+        }
+    });
+</script>
+{% endblock %}

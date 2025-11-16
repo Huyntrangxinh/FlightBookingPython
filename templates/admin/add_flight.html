@@ -1,0 +1,183 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Add New Flight - SkyFlights{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('admin.flights') }}">Flights</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Add New Flight</li>
+    </ol>
+</nav>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-white">
+        <h5 class="card-title mb-0">Add New Flight</h5>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('admin.add_flight') }}" id="flight-form">
+            {{ form.hidden_tag() }}
+            
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label for="flight_number" class="form-label">Flight Number</label>
+                    {{ form.flight_number(class="form-control" + (" is-invalid" if form.flight_number.errors else ""), id="flight_number", placeholder="e.g. SK1234") }}
+                    {% if form.flight_number.errors %}
+                        <div class="invalid-feedback">
+                            {% for error in form.flight_number.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    <div class="form-text">Enter a unique flight number (e.g. SK1234)</div>
+                </div>
+            </div>
+            
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="departure_airport_id" class="form-label">Departure Airport</label>
+                    {{ form.departure_airport_id(class="form-control" + (" is-invalid" if form.departure_airport_id.errors else ""), id="departure_airport_id") }}
+                    {% if form.departure_airport_id.errors %}
+                        <div class="invalid-feedback">
+                            {% for error in form.departure_airport_id.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6">
+                    <label for="arrival_airport_id" class="form-label">Arrival Airport</label>
+                    {{ form.arrival_airport_id(class="form-control" + (" is-invalid" if form.arrival_airport_id.errors else ""), id="arrival_airport_id") }}
+                    {% if form.arrival_airport_id.errors %}
+                        <div class="invalid-feedback">
+                            {% for error in form.arrival_airport_id.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="departure_time" class="form-label">Departure Time</label>
+                    {{ form.departure_time(class="form-control" + (" is-invalid" if form.departure_time.errors else ""), id="departure_time", type="datetime-local") }}
+                    {% if form.departure_time.errors %}
+                        <div class="invalid-feedback">
+                            {% for error in form.departure_time.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6">
+                    <label for="arrival_time" class="form-label">Arrival Time</label>
+                    {{ form.arrival_time(class="form-control" + (" is-invalid" if form.arrival_time.errors else ""), id="arrival_time", type="datetime-local") }}
+                    {% if form.arrival_time.errors %}
+                        <div class="invalid-feedback">
+                            {% for error in form.arrival_time.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    <div class="form-text">Arrival time must be after departure time</div>
+                </div>
+            </div>
+            
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="base_price" class="form-label">Base Price ($)</label>
+                    {{ form.base_price(class="form-control" + (" is-invalid" if form.base_price.errors else ""), id="base_price", placeholder="e.g. 199.99") }}
+                    {% if form.base_price.errors %}
+                        <div class="invalid-feedback">
+                            {% for error in form.base_price.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    <div class="form-text">Base price for Economy class (before fare class multiplier)</div>
+                </div>
+                <div class="col-md-6">
+                    <label for="total_seats" class="form-label">Total Seats</label>
+                    {{ form.total_seats(class="form-control" + (" is-invalid" if form.total_seats.errors else ""), id="total_seats", placeholder="e.g. 180") }}
+                    {% if form.total_seats.errors %}
+                        <div class="invalid-feedback">
+                            {% for error in form.total_seats.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    <div class="form-text">Total number of seats on the aircraft</div>
+                </div>
+            </div>
+            
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="airline_id" class="form-label">Airline</label>
+                    {{ form.airline_id(class="form-control" + (" is-invalid" if form.airline_id.errors else ""), id="airline_id") }}
+                    {% if form.airline_id.errors %}
+                        <div class="invalid-feedback">
+                            {% for error in form.airline_id.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6">
+                    <label for="aircraft_type" class="form-label">Aircraft Type</label>
+                    {{ form.aircraft_type(class="form-control" + (" is-invalid" if form.aircraft_type.errors else ""), id="aircraft_type", placeholder="e.g. Boeing 737-800") }}
+                    {% if form.aircraft_type.errors %}
+                        <div class="invalid-feedback">
+                            {% for error in form.aircraft_type.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle me-2"></i> After creating the flight, you'll need to add fare classes and allocate seats for each class.
+            </div>
+            
+            <div class="d-flex justify-content-between">
+                <a href="{{ url_for('admin.flights') }}" class="btn btn-secondary">Cancel</a>
+                {{ form.submit(class="btn btn-primary") }}
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Auto-format flight number to uppercase
+        const flightNumberInput = document.getElementById('flight_number');
+        if (flightNumberInput) {
+            flightNumberInput.addEventListener('input', function() {
+                this.value = this.value.toUpperCase();
+            });
+        }
+        
+        // Ensure arrival time is after departure time
+        const departureTimeInput = document.getElementById('departure_time');
+        const arrivalTimeInput = document.getElementById('arrival_time');
+        
+        if (departureTimeInput && arrivalTimeInput) {
+            departureTimeInput.addEventListener('change', function() {
+                if (arrivalTimeInput.value && new Date(arrivalTimeInput.value) <= new Date(this.value)) {
+                    arrivalTimeInput.value = '';
+                }
+                arrivalTimeInput.min = this.value;
+            });
+            
+            // Set initial min value for arrival time
+            if (departureTimeInput.value) {
+                arrivalTimeInput.min = departureTimeInput.value;
+            }
+        }
+    });
+</script>
+{% endblock %}

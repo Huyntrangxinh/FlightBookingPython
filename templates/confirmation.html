@@ -1,0 +1,435 @@
+{% extends "layout.html" %}
+
+{% block title %}Booking Confirmation - SkyFlights{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Booking Steps -->
+    <div class="booking-steps mb-5">
+        <div class="step completed">
+            <div class="step-icon">1</div>
+            <div class="step-title">Flight Selection</div>
+        </div>
+        <div class="step completed">
+            <div class="step-icon">2</div>
+            <div class="step-title">Seat Selection</div>
+        </div>
+        <div class="step completed">
+            <div class="step-icon">3</div>
+            <div class="step-title">Payment</div>
+        </div>
+        <div class="step completed">
+            <div class="step-icon">4</div>
+            <div class="step-title">Confirmation</div>
+        </div>
+    </div>
+
+    <div class="card shadow-md mb-5 animate-in">
+        <div class="card-body text-center p-5">
+            <div class="mb-4">
+                <i class="fas fa-check-circle text-success fa-5x"></i>
+            </div>
+            <h2 class="mb-3">Cảm ơn bạn đã chọn dịch vụ của chúng tôi!</h2>
+            <p class="lead mb-4">Giao dịch thành công. Vé máy bay của bạn đã được xác nhận. Một email xác nhận đã được gửi đến {{ current_user.email }}.</p>
+            <div class="d-flex justify-content-center flex-wrap">
+                <a href="{{ url_for('main.my_bookings') }}" class="btn btn-primary me-2 mb-2">
+                    <i class="fas fa-list-ul me-2"></i>Xem đặt vé của tôi
+                </a>
+                <button class="btn btn-outline-primary me-2 mb-2" onclick="window.print()">
+                    <i class="fas fa-print me-2"></i>In xác nhận
+                </button>
+                <button class="btn btn-success mb-2" data-bs-toggle="modal" data-bs-target="#eTicketModal">
+                    <i class="fas fa-ticket-alt me-2"></i>Xuất vé điện tử
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- E-Ticket Modal -->
+    <div class="modal fade" id="eTicketModal" tabindex="-1" aria-labelledby="eTicketModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="eTicketModalLabel">
+                        <i class="fas fa-ticket-alt me-2"></i>Vé điện tử
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="eTicket" class="p-3">
+                        <!-- E-Ticket Header with Logo -->
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="SkyFlights Logo" style="height: 60px;">
+                            <div class="text-end">
+                                <h4 class="fw-bold mb-0">E-TICKET / VÉ ĐIỆN TỬ</h4>
+                                <div>Biên nhận E-Ticket: {{ booking.booking_reference }}</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Flight Path Section -->
+                        <div class="row mb-4">
+                            <div class="col-5 text-center">
+                                <h5 class="fw-bold">{{ flight.departure_airport.code }}</h5>
+                                <p>{{ flight.departure_airport.city }}, {{ flight.departure_airport.country }}</p>
+                            </div>
+                            <div class="col-2 text-center d-flex align-items-center justify-content-center">
+                                <div>
+                                    <i class="fas fa-plane" style="font-size: 24px;"></i>
+                                </div>
+                            </div>
+                            <div class="col-5 text-center">
+                                <h5 class="fw-bold">{{ flight.arrival_airport.code }}</h5>
+                                <p>{{ flight.arrival_airport.city }}, {{ flight.arrival_airport.country }}</p>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <!-- Passenger Info -->
+                                <div class="mb-4">
+                                    <h5 class="border-bottom pb-2">ĐÃ CHUẨN BỊ CHO</h5>
+                                    <h4 class="fw-bold mb-1">{{ current_user.name }}</h4>
+                                </div>
+                                
+                                <!-- Booking Code -->
+                                <div class="mb-4">
+                                    <h5 class="border-bottom pb-2">MÃ ĐẶT CHỖ</h5>
+                                    <h4 class="fw-bold">{{ booking.booking_reference }}</h4>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <!-- Flight Info -->
+                                <div class="mb-4">
+                                    <h5 class="border-bottom pb-2">CHUYẾN BAY</h5>
+                                    <div class="row mb-2">
+                                        <div class="col-12">
+                                            <span class="fw-bold">SKYFLIGHTS</span><br>
+                                            <span class="me-2">{{ flight.flight_number }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Departure/Arrival Info -->
+                                <div class="row">
+                                    <div class="col-6">
+                                        <div class="mb-3">
+                                            <h6 class="text-muted mb-1">KHỞI HÀNH:</h6>
+                                            <div class="fw-bold">{{ flight.departure_time.strftime('%d %b %Y') }}<br>
+                                            {{ flight.departure_time.strftime('%H:%M') }}</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="mb-3">
+                                            <h6 class="text-muted mb-1">ĐẾN:</h6>
+                                            <div class="fw-bold">{{ flight.arrival_time.strftime('%d %b %Y') }}<br>
+                                            {{ flight.arrival_time.strftime('%H:%M') }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <!-- Additional Info -->
+                        <div class="row">
+                            <div class="col-md-4">
+                                <h6 class="text-muted">HẠNG</h6>
+                                <div class="fw-bold">{{ fare_class.name }}</div>
+                            </div>
+                            <div class="col-md-4">
+                                <h6 class="text-muted">SỐ GHẾ</h6>
+                                <div class="fw-bold">{{ booking.seat_number if booking.seat_number else 'Được thông báo khi check in' }}</div>
+                            </div>
+                            <div class="col-md-4">
+                                <h6 class="text-muted">BIÊN NHẬN E-TICKET</h6>
+                                <div class="fw-bold">{{ booking.booking_reference }}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-light p-3 mt-4">
+                            <div class="row">
+                                <div class="col-12">
+                                    <p class="mb-1"><strong>Vui lòng kiểm tra thời gian bay trước khi khởi hành</strong></p>
+                                    <p class="small mb-0">Hành khách nên có mặt tại sân bay ít nhất 2 giờ trước giờ khởi hành cho các chuyến bay quốc nội và 3 giờ cho các chuyến bay quốc tế.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                    <button type="button" class="btn btn-primary" onclick="printETicket()">
+                        <i class="fas fa-print me-2"></i>In vé điện tử
+                    </button>
+                    <button type="button" class="btn btn-success" onclick="downloadETicket()">
+                        <i class="fas fa-download me-2"></i>Tải xuống
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4 animate-in">
+                <div class="card-header bg-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="card-title mb-0">Booking Details</h4>
+                        <span class="badge bg-success">Confirmed</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h5>Booking Information</h5>
+                            <table class="table table-borderless">
+                                <tr>
+                                    <th>Booking Reference:</th>
+                                    <td>{{ booking.booking_reference }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Booking Date:</th>
+                                    <td>{{ booking.booking_date.strftime('%d %b %Y, %H:%M') }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Status:</th>
+                                    <td>
+                                        <span class="badge bg-success">{{ booking.status|capitalize }}</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Payment Status:</th>
+                                    <td>
+                                        <span class="badge bg-success">{{ booking.payment_status|capitalize }}</span>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Passenger Information</h5>
+                            <table class="table table-borderless">
+                                <tr>
+                                    <th>Name:</th>
+                                    <td>{{ current_user.name }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Email:</th>
+                                    <td>{{ current_user.email }}</td>
+                                </tr>
+                                {% if current_user.phone %}
+                                <tr>
+                                    <th>Phone:</th>
+                                    <td>{{ current_user.phone }}</td>
+                                </tr>
+                                {% endif %}
+                                <tr>
+                                    <th>Class:</th>
+                                    <td>{{ fare_class.name }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <h5>Flight Information</h5>
+                    <div class="row mb-4">
+                        <div class="col-md-12">
+                            <div class="flight-info-card p-3 bg-light rounded">
+                                <div class="row">
+                                    <div class="col-md-4 text-center">
+                                        <div class="text-muted small">Departure</div>
+                                        <div class="fs-4 fw-bold">{{ flight.departure_time.strftime('%H:%M') }}</div>
+                                        <div class="fs-5">{{ flight.departure_airport.code }}</div>
+                                        <div class="text-muted">{{ flight.departure_time.strftime('%d %b %Y') }}</div>
+                                        <div class="text-muted">{{ flight.departure_airport.city }}, {{ flight.departure_airport.country }}</div>
+                                    </div>
+                                    <div class="col-md-4 d-flex flex-column justify-content-center align-items-center">
+                                        <div class="text-muted small text-center mb-2">
+                                            {% set duration = (flight.arrival_time - flight.departure_time).total_seconds() / 60 %}
+                                            {% set hours = (duration / 60)|int %}
+                                            {% set minutes = (duration % 60)|int %}
+                                            {{ hours }}h {{ minutes }}m
+                                        </div>
+                                        <div class="flight-path-line w-100 position-relative">
+                                            <i class="fas fa-plane" style="position: absolute; top: -10px; left: 50%; transform: translateX(-50%) rotate(90deg);"></i>
+                                        </div>
+                                        <div class="text-muted text-center mt-2">
+                                            <span class="badge bg-primary">{{ flight.flight_number }}</span>
+                                            <span class="ms-2">Direct Flight</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 text-center">
+                                        <div class="text-muted small">Arrival</div>
+                                        <div class="fs-4 fw-bold">{{ flight.arrival_time.strftime('%H:%M') }}</div>
+                                        <div class="fs-5">{{ flight.arrival_airport.code }}</div>
+                                        <div class="text-muted">{{ flight.arrival_time.strftime('%d %b %Y') }}</div>
+                                        <div class="text-muted">{{ flight.arrival_airport.city }}, {{ flight.arrival_airport.country }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>Additional Information</h5>
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item d-flex justify-content-between px-0">
+                                    <span>Seat Number:</span>
+                                    <span class="fw-bold">{{ booking.seat_number if booking.seat_number else 'Not assigned' }}</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between px-0">
+                                    <span>Cabin:</span>
+                                    <span class="fw-bold">{{ fare_class.name }}</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between px-0">
+                                    <span>Baggage Allowance:</span>
+                                    <span class="fw-bold">
+                                        {% if fare_class.name == 'Economy' %}
+                                            20kg
+                                        {% elif fare_class.name == 'Premium Economy' %}
+                                            25kg
+                                        {% else %}
+                                            30kg
+                                        {% endif %}
+                                    </span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Important Information</h5>
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item px-0">
+                                    <i class="fas fa-clock text-warning me-2"></i>
+                                    Please arrive at the airport at least 2 hours before departure
+                                </li>
+                                <li class="list-group-item px-0">
+                                    <i class="fas fa-id-card text-warning me-2"></i>
+                                    Don't forget to bring your ID or passport
+                                </li>
+                                <li class="list-group-item px-0">
+                                    <i class="fas fa-plane-departure text-warning me-2"></i>
+                                    Check-in closes 45 minutes before departure
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card shadow-sm mb-4 animate-in">
+                <div class="card-header bg-white">
+                    <h4 class="card-title mb-0">Price Summary</h4>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Base Fare</span>
+                        <span>${{ "%.2f"|format(flight.base_price) }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>{{ fare_class.name }} Class ({{ "%.1f"|format(fare_class.price_multiplier) }}x)</span>
+                        <span>${{ "%.2f"|format(flight.base_price * (fare_class.price_multiplier - 1)) }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Taxes & Fees</span>
+                        <span>${{ "%.2f"|format(flight.base_price * 0.15) }}</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between fw-bold fs-5">
+                        <span>Total Paid</span>
+                        <span>${{ "%.2f"|format(flight.base_price * fare_class.price_multiplier + flight.base_price * 0.15) }}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card shadow-sm mb-4 animate-in">
+                <div class="card-header bg-white">
+                    <h4 class="card-title mb-0">Need Help?</h4>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">
+                        If you have any questions or need assistance with your booking, please contact our customer support.
+                    </p>
+                    <div class="d-grid">
+                        <a href="javascript:void(0);" class="btn btn-outline-primary mb-2">
+                            <i class="fas fa-headset me-2"></i>Contact Support
+                        </a>
+                        <a href="{{ url_for('main.index') }}" class="btn btn-primary">
+                            <i class="fas fa-home me-2"></i>Return to Home
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add print styling
+        if (window.matchMedia) {
+            const mediaQueryList = window.matchMedia('print');
+            mediaQueryList.addEventListener('change', function(mql) {
+                if (mql.matches) {
+                    // Print mode
+                    document.querySelector('nav').style.display = 'none';
+                    document.querySelector('footer').style.display = 'none';
+                }
+            });
+        }
+    });
+    
+    // Function to print only the e-ticket
+    function printETicket() {
+        // Create a new window with only the e-ticket content
+        const printWindow = window.open('', '_blank');
+        printWindow.document.write('<html><head><title>E-Ticket</title>');
+        printWindow.document.write('<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">');
+        printWindow.document.write('<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">');
+        printWindow.document.write('</head><body>');
+        printWindow.document.write(document.getElementById('eTicket').innerHTML);
+        printWindow.document.write('</body></html>');
+        printWindow.document.close();
+        
+        // Wait for resources to load, then print
+        setTimeout(function() {
+            printWindow.print();
+            printWindow.close();
+        }, 500);
+    }
+    
+    // Function to download the e-ticket as PDF (requires html2pdf library)
+    function downloadETicket() {
+        // If html2pdf is not available, we'll use the print method
+        if (typeof html2pdf === 'undefined') {
+            alert('Chức năng tải xuống PDF chưa khả dụng, vui lòng sử dụng chức năng in và lưu dưới dạng PDF.');
+            printETicket();
+            return;
+        }
+        
+        // Generate PDF with html2pdf
+        const element = document.getElementById('eTicket');
+        const opt = {
+            margin: 0.5,
+            filename: 'e-ticket-{{ booking.booking_reference }}.pdf',
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2 },
+            jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+        };
+        
+        html2pdf().set(opt).from(element).save();
+    }
+</script>
+
+<!-- Include html2pdf library for PDF download functionality -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" 
+        integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" 
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+{% endblock %}

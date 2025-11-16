@@ -1,0 +1,323 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Analytics - SkyFlights{% endblock %}
+
+{% block styles %}
+<style>
+    .chart-container {
+        position: relative;
+        height: 300px;
+        margin-bottom: 30px;
+    }
+    
+    .metric-card {
+        background-color: white;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+    }
+    
+    .metric-value {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--primary);
+    }
+    
+    .metric-label {
+        color: var(--gray);
+        font-size: 1rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    
+    .trend-up {
+        color: var(--success);
+    }
+    
+    .trend-down {
+        color: var(--danger);
+    }
+    
+    .ranking-table td:first-child,
+    .ranking-table th:first-child {
+        width: 50px;
+        text-align: center;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="admin-title mb-0">Analytics Dashboard</h1>
+</div>
+
+<!-- Key Metrics -->
+<div class="row">
+    <div class="col-md-3">
+        <div class="metric-card">
+            <div class="metric-value">{{ analytics.total_bookings }}</div>
+            <div class="metric-label">Total Bookings</div>
+            <div class="trend {% if analytics.booking_trend >= 0 %}trend-up{% else %}trend-down{% endif %} mt-2">
+                <i class="fas {% if analytics.booking_trend >= 0 %}fa-arrow-up{% else %}fa-arrow-down{% endif %} me-1"></i>
+                {{ analytics.booking_trend|abs }}% from last month
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="metric-card">
+            <div class="metric-value">${{ analytics.total_revenue|round(2) }}</div>
+            <div class="metric-label">Total Revenue</div>
+            <div class="trend {% if analytics.revenue_trend >= 0 %}trend-up{% else %}trend-down{% endif %} mt-2">
+                <i class="fas {% if analytics.revenue_trend >= 0 %}fa-arrow-up{% else %}fa-arrow-down{% endif %} me-1"></i>
+                {{ analytics.revenue_trend|abs }}% from last month
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="metric-card">
+            <div class="metric-value">{{ analytics.avg_fare|round(2) }}</div>
+            <div class="metric-label">Avg. Fare Price ($)</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="metric-card">
+            <div class="metric-value">{{ analytics.occupancy_rate }}%</div>
+            <div class="metric-label">Average Occupancy</div>
+        </div>
+    </div>
+</div>
+
+<!-- Booking Trends Chart -->
+<div class="card shadow-sm mt-4">
+    <div class="card-header bg-white">
+        <h5 class="card-title mb-0">Booking Trends</h5>
+    </div>
+    <div class="card-body">
+        <div class="chart-container">
+            <canvas id="bookingTrendsChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Popular Routes -->
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">Most Popular Routes</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-hover ranking-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Route</th>
+                            <th>Bookings</th>
+                            <th>Revenue</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for route in analytics.popular_routes %}
+                        {% set departure_airport = airport_query.filter_by(id=route.departure_airport_id).first() %}
+                        {% set arrival_airport = airport_query.filter_by(id=route.arrival_airport_id).first() %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>
+                                <span class="fw-bold">{{ departure_airport.code }}</span> - 
+                                <span class="fw-bold">{{ arrival_airport.code }}</span><br>
+                                <small class="text-muted">{{ departure_airport.city }} to {{ arrival_airport.city }}</small>
+                            </td>
+                            <td>{{ route.booking_count }}</td>
+                            <td>${{ route.revenue|round(2) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">Top Airlines</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-hover ranking-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Airline</th>
+                            <th>Flights</th>
+                            <th>Bookings</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for airline in analytics.top_airlines %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>
+                                {% if airline.logo_url %}
+                                <img src="{{ airline.logo_url }}" alt="{{ airline.name }}" height="20" class="me-2">
+                                {% endif %}
+                                {{ airline.name }}
+                            </td>
+                            <td>{{ airline.flight_count }}</td>
+                            <td>{{ airline.booking_count }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Fare Class Distribution -->
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">Fare Class Distribution</h5>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="fareClassChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">Booking Status</h5>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="bookingStatusChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Chart colors
+        const colors = {
+            primary: '#0e4c92',
+            secondary: '#1a76d1',
+            success: '#28a745',
+            danger: '#dc3545',
+            warning: '#ffc107',
+            info: '#17a2b8',
+            light: '#f8f9fa',
+            dark: '#343a40'
+        };
+        
+        // Booking Trends Chart
+        const bookingCtx = document.getElementById('bookingTrendsChart').getContext('2d');
+        new Chart(bookingCtx, {
+            type: 'line',
+            data: {
+                labels: {{ analytics.months|safe }},
+                datasets: [{
+                    label: 'Bookings',
+                    data: {{ analytics.monthly_bookings|safe }},
+                    backgroundColor: colors.primary,
+                    borderColor: colors.primary,
+                    tension: 0.3,
+                    fill: false
+                }, {
+                    label: 'Revenue ($)',
+                    data: {{ analytics.monthly_revenue|safe }},
+                    backgroundColor: colors.success,
+                    borderColor: colors.success,
+                    tension: 0.3,
+                    yAxisID: 'y1',
+                    fill: false
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Number of Bookings'
+                        }
+                    },
+                    y1: {
+                        beginAtZero: true,
+                        position: 'right',
+                        title: {
+                            display: true,
+                            text: 'Revenue ($)'
+                        },
+                        grid: {
+                            drawOnChartArea: false
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Fare Class Chart
+        const fareCtx = document.getElementById('fareClassChart').getContext('2d');
+        new Chart(fareCtx, {
+            type: 'doughnut',
+            data: {
+                labels: {{ analytics.fare_class_names|safe }},
+                datasets: [{
+                    data: {{ analytics.fare_class_counts|safe }},
+                    backgroundColor: [colors.primary, colors.success, colors.warning, colors.info],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right'
+                    }
+                }
+            }
+        });
+        
+        // Booking Status Chart
+        const statusCtx = document.getElementById('bookingStatusChart').getContext('2d');
+        new Chart(statusCtx, {
+            type: 'pie',
+            data: {
+                labels: ['Confirmed', 'Pending', 'Cancelled'],
+                datasets: [{
+                    data: [
+                        {{ analytics.status_counts.confirmed }}, 
+                        {{ analytics.status_counts.pending }}, 
+                        {{ analytics.status_counts.cancelled }}
+                    ],
+                    backgroundColor: [colors.success, colors.warning, colors.danger],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right'
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,226 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Edit Flight Fare - SkyFlights{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('admin.flights') }}">Flights</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('admin.flight_fares', flight_id=flight.id) }}">Flight Fares</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Edit Fare Class</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">Edit Fare Class: {{ flight_fare.fare_class.name }} for Flight {{ flight.flight_number }}</h5>
+                <span class="badge bg-primary">ID: {{ flight_fare.id }}</span>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('admin.edit_flight_fare', fare_id=flight_fare.id) }}" id="flight-fare-form">
+                    {{ form.hidden_tag() }}
+                    {{ form.flight_id }}
+                    
+                    <div class="mb-3">
+                        <label for="fare_class_id" class="form-label">Fare Class</label>
+                        {{ form.fare_class_id(class="form-control" + (" is-invalid" if form.fare_class_id.errors else ""), id="fare_class_id") }}
+                        {% if form.fare_class_id.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.fare_class_id.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="price" class="form-label">Price ($)</label>
+                        {{ form.price(class="form-control" + (" is-invalid" if form.price.errors else ""), id="price") }}
+                        {% if form.price.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.price.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">Total price for this fare class</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="seats_allocated" class="form-label">Seats Allocated</label>
+                        {{ form.seats_allocated(class="form-control" + (" is-invalid" if form.seats_allocated.errors else ""), id="seats_allocated") }}
+                        {% if form.seats_allocated.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.seats_allocated.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">
+                            {% set bookings = booking_query.filter_by(flight_id=flight.id, fare_class_id=flight_fare.fare_class_id, status='confirmed').count() %}
+                            Current bookings for this fare class: {{ bookings }}
+                        </div>
+                    </div>
+                    
+                    <div id="allocation-warning" class="alert alert-warning" style="display: none;">
+                        <i class="fas fa-exclamation-triangle me-2"></i> Warning: Total allocation exceeds the flight's total seats.
+                    </div>
+                    
+                    <div id="booking-warning" class="alert alert-danger" style="display: none;">
+                        <i class="fas fa-exclamation-triangle me-2"></i> Warning: Allocated seats are less than current bookings.
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('admin.flight_fares', flight_id=flight.id) }}" class="btn btn-secondary">Cancel</a>
+                        {{ form.submit(class="btn btn-primary") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">Flight Information</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <th>Flight:</th>
+                        <td>{{ flight.flight_number }}</td>
+                    </tr>
+                    <tr>
+                        <th>Route:</th>
+                        <td>{{ flight.departure_airport.code }} - {{ flight.arrival_airport.code }}</td>
+                    </tr>
+                    <tr>
+                        <th>Base Price:</th>
+                        <td>${{ "%.2f"|format(flight.base_price) }}</td>
+                    </tr>
+                    <tr>
+                        <th>Total Seats:</th>
+                        <td>{{ flight.total_seats }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">Current Allocation</h5>
+            </div>
+            <div class="card-body">
+                {% set current_allocation = flight_fare.seats_allocated %}
+                {% set other_allocations = flight.flight_fares|selectattr('id', 'ne', flight_fare.id)|map(attribute='seats_allocated')|sum %}
+                {% set total_allocated = other_allocations + current_allocation %}
+                
+                <div class="progress mb-3">
+                    <div class="progress-bar" role="progressbar" style="width: {{ (total_allocated / flight.total_seats * 100)|round }}%;" 
+                         aria-valuenow="{{ total_allocated }}" aria-valuemin="0" aria-valuemax="{{ flight.total_seats }}">
+                        {{ total_allocated }} / {{ flight.total_seats }}
+                    </div>
+                </div>
+                <p>Current allocation (this class): {{ current_allocation }} seats</p>
+                <p>Other allocations: {{ other_allocations }} seats</p>
+                <p>Available for allocation: {{ flight.total_seats - other_allocations }} seats</p>
+                
+                {% if flight.flight_fares %}
+                    <h6 class="mt-3">All Fare Classes:</h6>
+                    <ul class="list-group list-group-flush">
+                        {% for fare in flight.flight_fares %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            {{ fare.fare_class.name }}
+                            <span class="badge {% if fare.id == flight_fare.id %}bg-primary{% else %}bg-secondary{% endif %} rounded-pill">{{ fare.seats_allocated }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">Booking Status</h5>
+            </div>
+            <div class="card-body">
+                {% set bookings = booking_query.filter_by(flight_id=flight.id, fare_class_id=flight_fare.fare_class_id, status='confirmed').count() %}
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span>Confirmed Bookings:</span>
+                    <span class="badge bg-success rounded-pill">{{ bookings }}</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span>Current Allocation:</span>
+                    <span class="badge bg-primary rounded-pill">{{ flight_fare.seats_allocated }}</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span>Available Seats:</span>
+                    <span class="badge bg-info rounded-pill">{{ flight_fare.seats_allocated - bookings }}</span>
+                </div>
+                
+                {% if bookings > 0 %}
+                    <div class="alert alert-info mt-3 mb-0">
+                        <i class="fas fa-info-circle me-2"></i> This fare class has {{ bookings }} confirmed bookings. Allocated seats cannot be less than this number.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const fareClassSelect = document.getElementById('fare_class_id');
+        const priceInput = document.getElementById('price');
+        const seatsInput = document.getElementById('seats_allocated');
+        const allocationWarningDiv = document.getElementById('allocation-warning');
+        const bookingWarningDiv = document.getElementById('booking-warning');
+        
+        // Auto-calculate price based on selected fare class
+        if (fareClassSelect && priceInput) {
+            fareClassSelect.addEventListener('change', function() {
+                const selectedOption = this.options[this.selectedIndex];
+                const multiplier = parseFloat(selectedOption.getAttribute('data-multiplier') || 1);
+                const basePrice = {{ flight.base_price }};
+                
+                // Update price field with calculated value
+                priceInput.value = (basePrice * multiplier).toFixed(2);
+            });
+        }
+        
+        // Check seat allocation
+        if (seatsInput && allocationWarningDiv && bookingWarningDiv) {
+            const totalSeats = {{ flight.total_seats }};
+            const otherAllocations = {{ flight.flight_fares|selectattr('id', 'ne', flight_fare.id)|map(attribute='seats_allocated')|sum }};
+            const currentBookings = {{ booking_query.filter_by(flight_id=flight.id, fare_class_id=flight_fare.fare_class_id, status='confirmed').count() }};
+            
+            seatsInput.addEventListener('input', function() {
+                const inputSeats = parseInt(this.value) || 0;
+                const totalAllocated = otherAllocations + inputSeats;
+                
+                // Check total allocation
+                if (totalAllocated > totalSeats) {
+                    allocationWarningDiv.style.display = 'block';
+                } else {
+                    allocationWarningDiv.style.display = 'none';
+                }
+                
+                // Check if seats are less than bookings
+                if (inputSeats < currentBookings) {
+                    bookingWarningDiv.style.display = 'block';
+                } else {
+                    bookingWarningDiv.style.display = 'none';
+                }
+            });
+            
+            // Initial check
+            seatsInput.dispatchEvent(new Event('input'));
+        }
+    });
+</script>
+{% endblock %}

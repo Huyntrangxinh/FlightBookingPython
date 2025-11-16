@@ -1,0 +1,75 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Flights Management - SkyFlights{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="admin-title mb-0">Flights Management</h1>
+    <a href="{{ url_for('admin.add_flight') }}" class="btn btn-primary">
+        <i class="fas fa-plus-circle me-2"></i>Add New Flight
+    </a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped datatable">
+                <thead>
+                    <tr>
+                        <th>Flight #</th>
+                        <th>Airline</th>
+                        <th>From</th>
+                        <th>To</th>
+                        <th>Departure</th>
+                        <th>Arrival</th>
+                        <th>Base Price</th>
+                        <th>Total Seats</th>
+                        <th>Fares</th>
+                        <th class="table-action">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for flight in flights %}
+                    <tr>
+                        <td>{{ flight.flight_number }}</td>
+                        <td>
+                            {% if flight.airline %}
+                                {% if flight.airline.logo_url %}
+                                <img src="{{ flight.airline.logo_url }}" alt="{{ flight.airline.name }}" height="20" class="me-1">
+                                {% endif %}
+                                {{ flight.airline.name }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>{{ flight.departure_airport.code }} ({{ flight.departure_airport.city }})</td>
+                        <td>{{ flight.arrival_airport.code }} ({{ flight.arrival_airport.city }})</td>
+                        <td>{{ flight.departure_time.strftime('%d-%m-%Y %H:%M') }}</td>
+                        <td>{{ flight.arrival_time.strftime('%d-%m-%Y %H:%M') }}</td>
+                        <td>${{ "%.2f"|format(flight.base_price) }}</td>
+                        <td>{{ flight.total_seats }}</td>
+                        <td>
+                            <a href="{{ url_for('admin.flight_fares', flight_id=flight.id) }}" class="btn btn-sm btn-info" data-bs-toggle="tooltip" title="Manage Fares">
+                                <i class="fas fa-tags"></i> {{ flight.flight_fares|length }}
+                            </a>
+                        </td>
+                        <td>
+                            <div class="btn-group">
+                                <a href="{{ url_for('admin.edit_flight', flight_id=flight.id) }}" class="btn btn-sm btn-primary" data-bs-toggle="tooltip" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <form action="{{ url_for('admin.delete_flight', flight_id=flight.id) }}" method="POST" class="d-inline ms-1" onsubmit="return confirm('Are you sure you want to delete this flight?');">
+                                    <button type="submit" class="btn btn-sm btn-danger btn-delete" data-bs-toggle="tooltip" title="Delete">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

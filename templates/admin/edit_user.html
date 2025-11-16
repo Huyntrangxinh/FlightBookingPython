@@ -1,0 +1,172 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Edit User - SkyFlights{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('admin.users') }}">Users</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Edit User</li>
+    </ol>
+</nav>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h5 class="card-title mb-0">Edit User: {{ user.name }}</h5>
+        <span class="badge bg-primary">ID: {{ user.id }}</span>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('admin.edit_user', user_id=user.id) }}">
+            {{ form.hidden_tag() }}
+            
+            <div class="mb-3">
+                <label for="name" class="form-label">Full Name</label>
+                {{ form.name(class="form-control" + (" is-invalid" if form.name.errors else ""), id="name") }}
+                {% if form.name.errors %}
+                    <div class="invalid-feedback">
+                        {% for error in form.name.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="mb-3">
+                <label for="email" class="form-label">Email Address</label>
+                {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""), id="email") }}
+                {% if form.email.errors %}
+                    <div class="invalid-feedback">
+                        {% for error in form.email.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="mb-3">
+                <label for="phone" class="form-label">Phone Number</label>
+                {{ form.phone(class="form-control" + (" is-invalid" if form.phone.errors else ""), id="phone") }}
+                {% if form.phone.errors %}
+                    <div class="invalid-feedback">
+                        {% for error in form.phone.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+            
+            <hr>
+            <h5>Change Password</h5>
+            <p class="text-muted mb-3">Leave blank if you don't want to change the user's password</p>
+            
+            <div class="mb-3">
+                <label for="new_password" class="form-label">New Password</label>
+                {{ form.new_password(class="form-control" + (" is-invalid" if form.new_password.errors else ""), id="new_password", placeholder="Enter new password") }}
+                {% if form.new_password.errors %}
+                    <div class="invalid-feedback">
+                        {% for error in form.new_password.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="mb-3">
+                <label for="confirm_new_password" class="form-label">Confirm New Password</label>
+                {{ form.confirm_new_password(class="form-control" + (" is-invalid" if form.confirm_new_password.errors else ""), id="confirm_new_password", placeholder="Confirm new password") }}
+                {% if form.confirm_new_password.errors %}
+                    <div class="invalid-feedback">
+                        {% for error in form.confirm_new_password.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="d-flex justify-content-between">
+                <a href="{{ url_for('admin.users') }}" class="btn btn-secondary">Cancel</a>
+                {{ form.submit(class="btn btn-primary") }}
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm mt-4">
+    <div class="card-header bg-white">
+        <h5 class="card-title mb-0">User Activity</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="mb-3">
+                    <h6>Account Created</h6>
+                    <p>{{ user.created_at.strftime('%d %b %Y at %H:%M') }}</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mb-3">
+                    <h6>Bookings</h6>
+                    {% set booking_count = user.bookings|length %}
+                    {% if booking_count > 0 %}
+                        <p>{{ booking_count }} booking(s)</p>
+                    {% else %}
+                        <p>No bookings yet</p>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mb-3">
+                    <h6>Admin Status</h6>
+                    {% if user.is_admin %}
+                        <span class="badge bg-success">Administrator</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Regular User</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        {% if user.bookings %}
+            <h6>Recent Bookings</h6>
+            <div class="table-responsive">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Reference</th>
+                            <th>Flight</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in user.bookings|sort(attribute='booking_date', reverse=True)|slice(0, 5) %}
+                        <tr>
+                            <td>{{ booking.booking_reference }}</td>
+                            <td>
+                                {% set flight = flight_query.filter_by(id=booking.flight_id).first() %}
+                                {% if flight %}
+                                    {{ flight.flight_number }} ({{ flight.departure_airport.code }} to {{ flight.arrival_airport.code }})
+                                {% else %}
+                                    Unknown Flight
+                                {% endif %}
+                            </td>
+                            <td>{{ booking.booking_date.strftime('%d %b %Y') }}</td>
+                            <td>
+                                {% if booking.status == 'confirmed' %}
+                                    <span class="badge bg-success">Confirmed</span>
+                                {% elif booking.status == 'pending' %}
+                                    <span class="badge bg-warning">Pending</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Cancelled</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

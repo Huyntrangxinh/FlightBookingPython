@@ -1,0 +1,131 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Add New Airport - SkyFlights{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('admin.airports') }}">Airports</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Add New Airport</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">Add New Airport</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('admin.add_airport') }}">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="mb-3">
+                        <label for="code" class="form-label">Airport Code</label>
+                        {{ form.code(class="form-control" + (" is-invalid" if form.code.errors else ""), id="code", placeholder="e.g. JFK, LAX, LHR") }}
+                        {% if form.code.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.code.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">Enter the 3-letter IATA airport code</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Airport Name</label>
+                        {{ form.name(class="form-control" + (" is-invalid" if form.name.errors else ""), id="name", placeholder="e.g. John F. Kennedy International Airport") }}
+                        {% if form.name.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.name.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">Enter the full name of the airport</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="city" class="form-label">City</label>
+                        {{ form.city(class="form-control" + (" is-invalid" if form.city.errors else ""), id="city", placeholder="e.g. New York") }}
+                        {% if form.city.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.city.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">Enter the city where the airport is located</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="country" class="form-label">Country</label>
+                        {{ form.country(class="form-control" + (" is-invalid" if form.country.errors else ""), id="country", placeholder="e.g. United States") }}
+                        {% if form.country.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.country.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">Enter the country where the airport is located</div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('admin.airports') }}" class="btn btn-secondary">Cancel</a>
+                        {{ form.submit(class="btn btn-primary") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">Airport Information</h5>
+            </div>
+            <div class="card-body">
+                <p>Airports are identified by their unique IATA codes:</p>
+                <ul>
+                    <li><strong>IATA Code:</strong> A three-letter code assigned by the International Air Transport Association</li>
+                    <li><strong>Example Codes:</strong> JFK (New York), LHR (London), SYD (Sydney), DXB (Dubai)</li>
+                </ul>
+                
+                <div class="alert alert-info mt-3">
+                    <i class="fas fa-info-circle me-2"></i> All airport codes should be in uppercase. The system will automatically convert lowercase codes to uppercase.
+                </div>
+                
+                <p>When adding an airport, make sure to use the official IATA code to ensure compatibility with industry standards.</p>
+                
+                <h6 class="mt-3">Popular Airports:</h6>
+                <ul class="list-unstyled">
+                    <li><strong>JFK</strong> - John F. Kennedy International Airport (New York)</li>
+                    <li><strong>LAX</strong> - Los Angeles International Airport</li>
+                    <li><strong>LHR</strong> - London Heathrow Airport</li>
+                    <li><strong>CDG</strong> - Charles de Gaulle Airport (Paris)</li>
+                    <li><strong>SYD</strong> - Sydney Airport</li>
+                    <li><strong>DXB</strong> - Dubai International Airport</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const codeInput = document.getElementById('code');
+        
+        if (codeInput) {
+            // Auto-format airport code to uppercase and limit to 3 characters
+            codeInput.addEventListener('input', function() {
+                this.value = this.value.toUpperCase().substring(0, 3);
+            });
+        }
+    });
+</script>
+{% endblock %}

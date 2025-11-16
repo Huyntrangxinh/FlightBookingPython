@@ -1,0 +1,290 @@
+{% extends "layout.html" %}
+
+{% block title %}Book Your Flight - SkyFlights{% endblock %}
+
+{% block styles %}
+<style>
+    .seat-map {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 10px;
+        margin: 2rem 0;
+    }
+
+    .row-label {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-weight: bold;
+        color: var(--primary);
+    }
+
+    .seat {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border: 1px solid var(--light-gray);
+        border-radius: 5px;
+        cursor: pointer;
+        transition: var(--transition);
+    }
+
+    .seat:hover:not(.unavailable):not(.legend-seat) {
+        background-color: var(--light);
+        border-color: var(--primary);
+    }
+
+    .seat.selected:not(.legend-seat) {
+        background-color: var(--primary);
+        color: white;
+        border-color: var(--primary);
+    }
+
+    .seat.legend-seat.selected {
+        background-color: var(--primary);     /* 💙 cùng màu với ghế thật */
+        color: var(--gray);
+        border-color: var(--light-gray);
+    }
+
+    .seat.unavailable {
+        background-color: var(--light-gray);
+        color: var(--gray);
+        cursor: not-allowed;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Booking Steps -->
+    <div class="booking-steps mb-5">
+        <div class="step active">
+            <div class="step-icon">1</div>
+            <div class="step-title">Flight Selection</div>
+        </div>
+        <div class="step">
+            <div class="step-icon">2</div>
+            <div class="step-title">Seat Selection</div>
+        </div>
+        <div class="step">
+            <div class="step-icon">3</div>
+            <div class="step-title">Payment</div>
+        </div>
+        <div class="step">
+            <div class="step-icon">4</div>
+            <div class="step-title">Confirmation</div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h4 class="card-title mb-0">Flight Details</h4>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div>
+                            <span class="fs-5 fw-bold text-primary">{{ flight.flight_number }}</span>
+                            <span class="badge bg-primary ms-2">{{ fare_class.name }}</span>
+                        </div>
+                        <div class="text-muted">
+                            {{ flight.departure_time.strftime('%d %b %Y') }}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-5">
+                            <div class="text-center">
+                                <div class="fs-1 fw-bold">{{ flight.departure_time.strftime('%H:%M') }}</div>
+                                <div class="fs-5">{{ flight.departure_airport.code }}</div>
+                                <div class="text-muted">{{ flight.departure_airport.city }}, {{ flight.departure_airport.country }}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="d-flex flex-column align-items-center justify-content-center h-100">
+                                <div class="text-muted mb-2">
+                                    {% set duration = (flight.arrival_time - flight.departure_time).total_seconds() / 60 %}
+                                    {% set hours = (duration / 60)|int %}
+                                    {% set minutes = (duration % 60)|int %}
+                                    {{ hours }}h {{ minutes }}m
+                                </div>
+                                <div class="w-100 border-top"></div>
+                                <div class="text-muted mt-2">Direct</div>
+                            </div>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="text-center">
+                                <div class="fs-1 fw-bold">{{ flight.arrival_time.strftime('%H:%M') }}</div>
+                                <div class="fs-5">{{ flight.arrival_airport.code }}</div>
+                                <div class="text-muted">{{ flight.arrival_airport.city }}, {{ flight.arrival_airport.country }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {% if fare_class.name.lower() == 'business' %}
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h4 class="card-title mb-0">Select Your Seat</h4>
+                </div>
+                <div class="card-body text-center">
+                    <p class="text-muted mb-4">Click on an available seat to select it for your journey</p>
+
+                    <div class="d-flex justify-content-center align-items-center mb-3">
+                        <div class="d-flex align-items-center me-4">
+                            <div class="seat legend-seat" style="background-color: white; border-color: var(--light-gray);"></div>
+                            <span class="ms-2">Available</span>
+                        </div>
+                        <div class="d-flex align-items-center me-4">
+                            <div class="seat selected legend-seat"></div>
+                            <span class="ms-2">Selected</span>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <div class="seat unavailable legend-seat"></div>
+                            <span class="ms-2">Unavailable</span>
+                        </div>
+                    </div>
+
+                    <div class="seat-map">
+                        <!-- Seat map will be displayed here -->
+                        <div class="row-label"></div>
+                        <div class="row-label">1</div>
+                        <div class="row-label">2</div>
+                        <div class="row-label">3</div>
+                        <div class="row-label">4</div>
+                        <div class="row-label">5</div>
+                        <div class="row-label">6</div>
+
+                        <div class="row-label">A</div>
+                        <div class="seat" data-seat="A1">A1</div>
+                        <div class="seat" data-seat="A2">A2</div>
+                        <div class="seat" data-seat="A3">A3</div>
+                        <div class="seat" data-seat="A4">A4</div>
+                        <div class="seat" data-seat="A5">A5</div>
+                        <div class="seat" data-seat="A6">A6</div>
+
+                        <div class="row-label">B</div>
+                        <div class="seat" data-seat="B1">B1</div>
+                        <div class="seat" data-seat="B2">B2</div>
+                        <div class="seat" data-seat="B3">B3</div>
+                        <div class="seat" data-seat="B4">B4</div>
+                        <div class="seat" data-seat="B5">B5</div>
+                        <div class="seat" data-seat="B6">B6</div>
+
+                        <div class="row-label">C</div>
+                        <div class="seat" data-seat="C1">C1</div>
+                        <div class="seat" data-seat="C2">C2</div>
+                        <div class="seat" data-seat="C3">C3</div>
+                        <div class="seat" data-seat="C4">C4</div>
+                        <div class="seat" data-seat="C5">C5</div>
+                        <div class="seat" data-seat="C6">C6</div>
+                    </div>
+
+                    <div class="mt-3">
+                        <p>Selected Seat: <span id="selected-seat-display" class="fw-bold">None</span></p>
+                    </div>
+
+                    <script>
+                    document.addEventListener('DOMContentLoaded', function() {
+                        const seatMap = document.querySelectorAll('.seat[data-seat]');
+                        const bookedSeats = {{ booked_seats|tojson|safe }};
+                        const seatNumberInput = document.getElementById('seat_number');
+                        const selectedSeatDisplay = document.getElementById('selected-seat-display');
+
+                        for (let seat of seatMap) {
+                            const seatNumber = seat.dataset.seat;
+
+                            if (bookedSeats.includes(seatNumber)) {
+                                seat.classList.add('unavailable');
+                            } else {
+                                seat.addEventListener('click', function() {
+                                    document.querySelectorAll('.seat.selected:not(.legend-seat)').forEach(s => {
+                                        s.classList.remove('selected');
+                                    });
+
+                                    this.classList.add('selected');
+                                    seatNumberInput.value = seatNumber;
+                                    selectedSeatDisplay.textContent = seatNumber;
+                                });
+                            }
+                        }
+                    });
+                    </script>
+                </div>
+            </div>
+            {% else %}
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h4 class="card-title mb-0">Economy Class Seat Assignment</h4>
+                </div>
+                <div class="card-body text-center">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle-fill me-2"></i>
+                        <strong>Economy Class passengers:</strong> Your seat will be automatically assigned at check-in.
+                    </div>
+                    <p class="text-muted mb-0">Upgrade to Business Class to select your preferred seat.</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h4 class="card-title mb-0">Price Summary</h4>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Base Fare</span>
+                        <span>${{ "%.2f"|format(flight.base_price) }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>{{ fare_class.name }} Class Upgrade ({{ "%.1f"|format(fare_class.price_multiplier) }}x)</span>
+                        <span>${{ "%.2f"|format(flight.base_price * (fare_class.price_multiplier - 1)) }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Taxes & Fees</span>
+                        <span>${{ "%.2f"|format(flight.base_price * 0.15) }}</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between fw-bold fs-5">
+                        <span>Total</span>
+                        <span id="total-price" data-price="{{ flight.base_price * fare_class.price_multiplier + flight.base_price * 0.15 }}">
+                            ${{ "%.2f"|format(flight.base_price * fare_class.price_multiplier + flight.base_price * 0.15) }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h4 class="card-title mb-0">Promotion Code</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('main.booking', flight_id=flight.id, fare_class_id=fare_class.id) }}" id="booking-form">
+                        {{ form.hidden_tag() }}
+                        {{ form.flight_id }}
+                        {{ form.fare_class_id }}
+                        {{ form.seat_number(type="hidden") }}
+
+                        <div class="input-group mb-3">
+                            {{ form.promo_code(class="form-control", placeholder="Enter promo code") }}
+                            <button class="btn btn-outline-primary" type="button" id="validate-promo">Apply</button>
+                        </div>
+
+                        <div id="promo-message"></div>
+
+                        <div class="d-grid mt-4">
+                            {{ form.submit(class="btn btn-primary btn-lg") }}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

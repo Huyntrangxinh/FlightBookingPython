@@ -1,0 +1,285 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Admin Dashboard - SkyFlights{% endblock %}
+
+{% block content %}
+<h1 class="admin-title">Dashboard</h1>
+
+<!-- Stats Cards -->
+<div class="dashboard-stats">
+    <div class="stat-card">
+        <div class="stat-icon">
+            <i class="fas fa-users"></i>
+        </div>
+        <div class="stat-value">{{ user_count }}</div>
+        <div class="stat-label">Users</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon">
+            <i class="fas fa-plane-departure"></i>
+        </div>
+        <div class="stat-value">{{ flight_count }}</div>
+        <div class="stat-label">Flights</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon">
+            <i class="fas fa-ticket-alt"></i>
+        </div>
+        <div class="stat-value">{{ booking_count }}</div>
+        <div class="stat-label">Bookings</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon">
+            <i class="fas fa-dollar-sign"></i>
+        </div>
+        <div class="stat-value">${{ analytics.total_revenue|round(2) }}</div>
+        <div class="stat-label">Revenue</div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Revenue Chart -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">Monthly Revenue</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="revenue-chart" data-chart="{{ {
+                    'labels': analytics.bookings_by_month|map(attribute='month')|list,
+                    'data': [analytics.bookings_by_month|map(attribute='count')|list|sum * 300]
+                }|tojson }}"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bookings Chart -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">Monthly Bookings</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="bookings-chart" data-chart="{{ {
+                    'labels': analytics.bookings_by_month|map(attribute='month')|list,
+                    'data': analytics.bookings_by_month|map(attribute='count')|list
+                }|tojson }}"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Recent Bookings -->
+    <div class="col-12 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">Recent Bookings</h5>
+                <a href="{{ url_for('admin.bookings') }}" class="btn btn-sm btn-primary">View All</a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped datatable">
+                        <thead>
+                            <tr>
+                                <th>Reference</th>
+                                <th>User</th>
+                                <th>Flight</th>
+                                <th>Booking Date</th>
+                                <th>Status</th>
+                                <th>Payment</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking in recent_bookings %}
+                            <tr>
+                                <td>{{ booking.booking_reference }}</td>
+                                <td>
+                                    {% set user = user_query.filter_by(id=booking.user_id).first() %}
+                                    {{ user.name if user else 'Unknown' }}
+                                </td>
+                                <td>
+                                    {% set flight = flight_query.filter_by(id=booking.flight_id).first() %}
+                                    {% if flight %}
+                                        {{ flight.flight_number }} - 
+                                        {{ flight.departure_airport.code }} to {{ flight.arrival_airport.code }}
+                                    {% else %}
+                                        Unknown
+                                    {% endif %}
+                                </td>
+                                <td>{{ booking.booking_date.strftime('%d-%m-%Y %H:%M') }}</td>
+                                <td>
+                                    {% if booking.status == 'confirmed' %}
+                                        <span class="badge bg-success">Confirmed</span>
+                                    {% elif booking.status == 'pending' %}
+                                        <span class="badge bg-warning">Pending</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Cancelled</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if booking.payment_status == 'paid' %}
+                                        <span class="badge bg-success">Paid</span>
+                                    {% else %}
+                                        <span class="badge bg-warning">Unpaid</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Popular Routes -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">Popular Routes</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>From</th>
+                                <th>To</th>
+                                <th>Bookings</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for route in analytics.popular_routes %}
+                            <tr>
+                                <td>
+                                    {% set departure_airport = airport_query.filter_by(id=route.departure_airport_id).first() %}
+                                    {{ departure_airport.code if departure_airport else 'Unknown' }}
+                                </td>
+                                <td>
+                                    {% set arrival_airport = airport_query.filter_by(id=route.arrival_airport_id).first() %}
+                                    {{ arrival_airport.code if arrival_airport else 'Unknown' }}
+                                </td>
+                                <td>{{ route.booking_count }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- System Overview -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">System Overview</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Total Users
+                        <span class="badge bg-primary rounded-pill">{{ user_count }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Total Flights
+                        <span class="badge bg-primary rounded-pill">{{ flight_count }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Total Bookings
+                        <span class="badge bg-primary rounded-pill">{{ booking_count }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Airports
+                        <span class="badge bg-primary rounded-pill">{{ airport_query.count() }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Fare Classes
+                        <span class="badge bg-primary rounded-pill">{{ fare_class_query.count() }}</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Revenue chart
+        const revenueChart = document.getElementById('revenue-chart');
+        const revenueChartData = JSON.parse(revenueChart.getAttribute('data-chart'));
+        
+        new Chart(revenueChart.getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: revenueChartData.labels,
+                datasets: [{
+                    label: 'Revenue ($)',
+                    data: revenueChartData.data,
+                    backgroundColor: 'rgba(14, 76, 146, 0.2)',
+                    borderColor: 'rgba(14, 76, 146, 1)',
+                    borderWidth: 2,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return '$' + value;
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return '$' + context.parsed.y;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Bookings chart
+        const bookingsChart = document.getElementById('bookings-chart');
+        const bookingsChartData = JSON.parse(bookingsChart.getAttribute('data-chart'));
+        
+        new Chart(bookingsChart.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: bookingsChartData.labels,
+                datasets: [{
+                    label: 'Bookings',
+                    data: bookingsChartData.data,
+                    backgroundColor: 'rgba(255, 107, 0, 0.7)',
+                    borderColor: 'rgba(255, 107, 0, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

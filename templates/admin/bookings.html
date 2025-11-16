@@ -1,0 +1,388 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Bookings Management - SkyFlights{% endblock %}
+
+{% block content %}
+<h1 class="admin-title">Bookings Management</h1>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-white">
+        <ul class="nav nav-tabs card-header-tabs">
+            <li class="nav-item">
+                <a class="nav-link active" href="#all" data-bs-toggle="tab">All Bookings</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#confirmed" data-bs-toggle="tab">Confirmed</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#pending" data-bs-toggle="tab">Pending</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#cancelled" data-bs-toggle="tab">Cancelled</a>
+            </li>
+        </ul>
+    </div>
+    <div class="card-body">
+        <div class="tab-content">
+            <div class="tab-pane fade show active" id="all">
+                <div class="table-responsive">
+                    <table class="table table-striped datatable">
+                        <thead>
+                            <tr>
+                                <th>Reference</th>
+                                <th>User</th>
+                                <th>Flight</th>
+                                <th>From - To</th>
+                                <th>Date</th>
+                                <th>Fare Class</th>
+                                <th>Status</th>
+                                <th>Payment</th>
+                                <th>Details</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking_detail in booking_details %}
+                            <tr>
+                                <td>{{ booking_detail.booking.booking_reference }}</td>
+                                <td>{{ booking_detail.user.name }}</td>
+                                <td>{{ booking_detail.flight.flight_number }}</td>
+                                <td>{{ booking_detail.flight.departure_airport.code }} - {{ booking_detail.flight.arrival_airport.code }}</td>
+                                <td>{{ booking_detail.flight.departure_time.strftime('%d-%m-%Y') }}</td>
+                                <td>{{ booking_detail.fare_class.name }}</td>
+                                <td>
+                                    {% if booking_detail.booking.status == 'confirmed' %}
+                                        <span class="badge bg-success">Confirmed</span>
+                                    {% elif booking_detail.booking.status == 'pending' %}
+                                        <span class="badge bg-warning">Pending</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Cancelled</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if booking_detail.booking.payment_status == 'paid' %}
+                                        <span class="badge bg-success">Paid</span>
+                                    {% else %}
+                                        <span class="badge bg-warning">Unpaid</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#bookingModal{{ booking_detail.booking.id }}">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="tab-pane fade" id="confirmed">
+                <div class="table-responsive">
+                    <table class="table table-striped datatable">
+                        <thead>
+                            <tr>
+                                <th>Reference</th>
+                                <th>User</th>
+                                <th>Flight</th>
+                                <th>From - To</th>
+                                <th>Date</th>
+                                <th>Fare Class</th>
+                                <th>Payment</th>
+                                <th>Details</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking_detail in booking_details %}
+                            {% if booking_detail.booking.status == 'confirmed' %}
+                            <tr>
+                                <td>{{ booking_detail.booking.booking_reference }}</td>
+                                <td>{{ booking_detail.user.name }}</td>
+                                <td>{{ booking_detail.flight.flight_number }}</td>
+                                <td>{{ booking_detail.flight.departure_airport.code }} - {{ booking_detail.flight.arrival_airport.code }}</td>
+                                <td>{{ booking_detail.flight.departure_time.strftime('%d-%m-%Y') }}</td>
+                                <td>{{ booking_detail.fare_class.name }}</td>
+                                <td>
+                                    {% if booking_detail.booking.payment_status == 'paid' %}
+                                        <span class="badge bg-success">Paid</span>
+                                    {% else %}
+                                        <span class="badge bg-warning">Unpaid</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#bookingModal{{ booking_detail.booking.id }}">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endif %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="tab-pane fade" id="pending">
+                <div class="table-responsive">
+                    <table class="table table-striped datatable">
+                        <thead>
+                            <tr>
+                                <th>Reference</th>
+                                <th>User</th>
+                                <th>Flight</th>
+                                <th>From - To</th>
+                                <th>Date</th>
+                                <th>Fare Class</th>
+                                <th>Actions</th>
+                                <th>Details</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking_detail in booking_details %}
+                            {% if booking_detail.booking.status == 'pending' %}
+                            <tr>
+                                <td>{{ booking_detail.booking.booking_reference }}</td>
+                                <td>{{ booking_detail.user.name }}</td>
+                                <td>{{ booking_detail.flight.flight_number }}</td>
+                                <td>{{ booking_detail.flight.departure_airport.code }} - {{ booking_detail.flight.arrival_airport.code }}</td>
+                                <td>{{ booking_detail.flight.departure_time.strftime('%d-%m-%Y') }}</td>
+                                <td>{{ booking_detail.fare_class.name }}</td>
+                                <td>
+                                    <div class="btn-group">
+                                        <button class="btn btn-sm btn-success">Confirm</button>
+                                        <button class="btn btn-sm btn-danger">Cancel</button>
+                                    </div>
+                                </td>
+                                <td>
+                                    <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#bookingModal{{ booking_detail.booking.id }}">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endif %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="tab-pane fade" id="cancelled">
+                <div class="table-responsive">
+                    <table class="table table-striped datatable">
+                        <thead>
+                            <tr>
+                                <th>Reference</th>
+                                <th>User</th>
+                                <th>Flight</th>
+                                <th>From - To</th>
+                                <th>Date</th>
+                                <th>Fare Class</th>
+                                <th>Cancelled Date</th>
+                                <th>Details</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking_detail in booking_details %}
+                            {% if booking_detail.booking.status == 'cancelled' %}
+                            <tr>
+                                <td>{{ booking_detail.booking.booking_reference }}</td>
+                                <td>{{ booking_detail.user.name }}</td>
+                                <td>{{ booking_detail.flight.flight_number }}</td>
+                                <td>{{ booking_detail.flight.departure_airport.code }} - {{ booking_detail.flight.arrival_airport.code }}</td>
+                                <td>{{ booking_detail.flight.departure_time.strftime('%d-%m-%Y') }}</td>
+                                <td>{{ booking_detail.fare_class.name }}</td>
+                                <td>{{ booking_detail.booking.booking_date.strftime('%d-%m-%Y') }}</td>
+                                <td>
+                                    <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#bookingModal{{ booking_detail.booking.id }}">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endif %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Booking Detail Modals -->
+{% for booking_detail in booking_details %}
+<div class="modal fade" id="bookingModal{{ booking_detail.booking.id }}" tabindex="-1" aria-labelledby="bookingModalLabel{{ booking_detail.booking.id }}" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="bookingModalLabel{{ booking_detail.booking.id }}">Booking Details - {{ booking_detail.booking.booking_reference }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>User Information</h6>
+                        <table class="table table-bordered">
+                            <tr>
+                                <th>Name</th>
+                                <td>{{ booking_detail.user.name }}</td>
+                            </tr>
+                            <tr>
+                                <th>Email</th>
+                                <td>{{ booking_detail.user.email }}</td>
+                            </tr>
+                            <tr>
+                                <th>Phone</th>
+                                <td>{{ booking_detail.user.phone if booking_detail.user.phone else 'N/A' }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Booking Information</h6>
+                        <table class="table table-bordered">
+                            <tr>
+                                <th>Reference</th>
+                                <td>{{ booking_detail.booking.booking_reference }}</td>
+                            </tr>
+                            <tr>
+                                <th>Booking Date</th>
+                                <td>{{ booking_detail.booking.booking_date.strftime('%d-%m-%Y %H:%M') }}</td>
+                            </tr>
+                            <tr>
+                                <th>Status</th>
+                                <td>
+                                    {% if booking_detail.booking.status == 'confirmed' %}
+                                        <span class="badge bg-success">Confirmed</span>
+                                    {% elif booking_detail.booking.status == 'pending' %}
+                                        <span class="badge bg-warning">Pending</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Cancelled</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Payment Status</th>
+                                <td>
+                                    {% if booking_detail.booking.payment_status == 'paid' %}
+                                        <span class="badge bg-success">Paid</span>
+                                    {% else %}
+                                        <span class="badge bg-warning">Unpaid</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                
+                <h6 class="mt-3">Flight Information</h6>
+                <div class="flight-info-card p-3 bg-light rounded mb-3">
+                    <div class="row">
+                        <div class="col-md-4 text-center">
+                            <div class="text-muted small">Departure</div>
+                            <div class="fs-5 fw-bold">{{ booking_detail.flight.departure_time.strftime('%H:%M') }}</div>
+                            <div>{{ booking_detail.flight.departure_airport.code }}</div>
+                            <div class="text-muted">{{ booking_detail.flight.departure_time.strftime('%d %b %Y') }}</div>
+                            <div class="text-muted">{{ booking_detail.flight.departure_airport.city }}, {{ booking_detail.flight.departure_airport.country }}</div>
+                        </div>
+                        <div class="col-md-4 d-flex flex-column justify-content-center align-items-center">
+                            <div class="text-muted small text-center mb-2">
+                                {% set duration = (booking_detail.flight.arrival_time - booking_detail.flight.departure_time).total_seconds() / 60 %}
+                                {% set hours = (duration / 60)|int %}
+                                {% set minutes = (duration % 60)|int %}
+                                {{ hours }}h {{ minutes }}m
+                            </div>
+                            <div class="flight-path-line w-100 position-relative">
+                                <i class="fas fa-plane" style="position: absolute; top: -10px; left: 50%; transform: translateX(-50%) rotate(90deg);"></i>
+                            </div>
+                            <div class="text-muted text-center mt-2">
+                                <span class="badge bg-primary">{{ booking_detail.flight.flight_number }}</span>
+                                <span class="ms-2">Direct Flight</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <div class="text-muted small">Arrival</div>
+                            <div class="fs-5 fw-bold">{{ booking_detail.flight.arrival_time.strftime('%H:%M') }}</div>
+                            <div>{{ booking_detail.flight.arrival_airport.code }}</div>
+                            <div class="text-muted">{{ booking_detail.flight.arrival_time.strftime('%d %b %Y') }}</div>
+                            <div class="text-muted">{{ booking_detail.flight.arrival_airport.city }}, {{ booking_detail.flight.arrival_airport.country }}</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Fare Details</h6>
+                        <table class="table table-bordered">
+                            <tr>
+                                <th>Fare Class</th>
+                                <td>{{ booking_detail.fare_class.name }}</td>
+                            </tr>
+                            <tr>
+                                <th>Base Price</th>
+                                <td>${{ "%.2f"|format(booking_detail.flight.base_price) }}</td>
+                            </tr>
+                            <tr>
+                                <th>Class Multiplier</th>
+                                <td>{{ "%.2f"|format(booking_detail.fare_class.price_multiplier) }}x</td>
+                            </tr>
+                            <tr>
+                                <th>Total Price</th>
+                                <td>${{ "%.2f"|format(booking_detail.flight.base_price * booking_detail.fare_class.price_multiplier) }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Additional Information</h6>
+                        <table class="table table-bordered">
+                            <tr>
+                                <th>Seat Number</th>
+                                <td>{{ booking_detail.booking.seat_number if booking_detail.booking.seat_number else 'Not assigned' }}</td>
+                            </tr>
+                            <tr>
+                                <th>Total Seats on Flight</th>
+                                <td>{{ booking_detail.flight.total_seats }}</td>
+                            </tr>
+                            <tr>
+                                <th>Flight Created</th>
+                                <td>{{ booking_detail.flight.id }}</td>
+                            </tr>
+                            <tr>
+                                <th>Booking ID</th>
+                                <td>{{ booking_detail.booking.id }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                {% if booking_detail.booking.status == 'confirmed' %}
+                    <button type="button" class="btn btn-danger">Cancel Booking</button>
+                {% elif booking_detail.booking.status == 'pending' %}
+                    <button type="button" class="btn btn-success">Confirm Booking</button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize DataTables on all the tables within tabs
+        $('.datatable').each(function() {
+            new DataTable(this, {
+                responsive: true,
+                pageLength: 10,
+                lengthMenu: [5, 10, 25, 50, 100],
+                language: {
+                    search: "_INPUT_",
+                    searchPlaceholder: "Search bookings..."
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

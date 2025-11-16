@@ -1,0 +1,112 @@
+{% extends "layout.html" %}
+
+{% block title %}My Profile - SkyFlights{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-user-circle text-primary fa-5x"></i>
+                    </div>
+                    <h4>{{ current_user.name }}</h4>
+                    <p class="text-muted">{{ current_user.email }}</p>
+                    <p class="text-muted"><i class="fas fa-phone me-2"></i>{{ current_user.phone or 'No phone number' }}</p>
+                    <hr>
+                    <div class="d-grid">
+                        <a href="{{ url_for('main.my_bookings') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-ticket-alt me-2"></i>My Bookings
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h4 class="card-title mb-0">Edit Profile</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('main.profile') }}">
+                        {{ form.hidden_tag() }}
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Full Name</label>
+                            {{ form.name(class="form-control" + (" is-invalid" if form.name.errors else ""), id="name") }}
+                            {% if form.name.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.name.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email Address</label>
+                            {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""), id="email") }}
+                            {% if form.email.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.email.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="mb-3">
+                            <label for="phone" class="form-label">Phone Number</label>
+                            {{ form.phone(class="form-control" + (" is-invalid" if form.phone.errors else ""), id="phone") }}
+                            {% if form.phone.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.phone.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <hr>
+                        <h5>Change Password</h5>
+                        <div class="text-muted mb-3">Leave blank if you don't want to change your password</div>
+                        <div class="mb-3">
+                            <label for="current_password" class="form-label">Current Password</label>
+                            {{ form.current_password(class="form-control" + (" is-invalid" if form.current_password.errors else ""), id="current_password") }}
+                            {% if form.current_password.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.current_password.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="mb-3">
+                            <label for="new_password" class="form-label">New Password</label>
+                            {{ form.new_password(class="form-control" + (" is-invalid" if form.new_password.errors else ""), id="new_password") }}
+                            {% if form.new_password.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.new_password.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="mb-3">
+                            <label for="confirm_new_password" class="form-label">Confirm New Password</label>
+                            {{ form.confirm_new_password(class="form-control" + (" is-invalid" if form.confirm_new_password.errors else ""), id="confirm_new_password") }}
+                            {% if form.confirm_new_password.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.confirm_new_password.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="d-grid">
+                            {{ form.submit(class="btn btn-primary") }}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

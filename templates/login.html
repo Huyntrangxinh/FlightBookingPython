@@ -1,0 +1,73 @@
+{% extends "layout.html" %}
+
+{% block title %}Login - SkyFlights{% endblock %}
+
+{% block content %}
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 90vh;">
+    <div class="card shadow rounded-4 p-4" style="max-width: 420px; width: 100%;">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold">Welcome Back</h2>
+            <p class="text-muted small">Log in to access your account</p>
+        </div>
+        <form method="POST" action="{{ url_for('main.login') }}">
+            {{ form.hidden_tag() }}
+            
+            <!-- Email -->
+            <div class="mb-3">
+                <label for="email" class="form-label">Email address</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                    {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""), id="email", placeholder="Enter your email") }}
+                </div>
+                {% if form.email.errors %}
+                    <div class="invalid-feedback d-block">
+                        {% for error in form.email.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+            
+            <!-- Password -->
+            <div class="mb-3">
+                <label for="password" class="form-label">Password</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                    {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else ""), id="password", placeholder="Enter your password") }}
+                </div>
+                {% if form.password.errors %}
+                    <div class="invalid-feedback d-block">
+                        {% for error in form.password.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                <div class="text-end mt-2">
+                    <a href="#" class="small text-decoration-none text-primary">Forgot password?</a>
+                </div>
+            </div>
+
+            <!-- Remember me -->
+            <div class="form-check mb-3">
+                {{ form.remember(class="form-check-input", id="remember") }}
+                <label class="form-check-label" for="remember">
+                    Remember me
+                </label>
+            </div>
+
+            <!-- Submit -->
+            <div class="d-grid">
+                {{ form.submit(class="btn btn-primary btn-block fw-semibold") }}
+            </div>
+        </form>
+
+        <!-- Register -->
+        <div class="text-center mt-4">
+            <p class="small text-muted">
+                Don't have an account? 
+                <a href="{{ url_for('main.register') }}" class="text-primary fw-semibold text-decoration-none">Register now</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Xác nhận đặt vé chuyến bay</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            border: 1px solid #ddd;
+        }
+        .header {
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+        }
+        .logo {
+            max-width: 200px;
+        }
+        .booking-info {
+            margin-top: 20px;
+        }
+        .booking-info table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .booking-info table td {
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+        }
+        .booking-info table th {
+            text-align: left;
+            padding: 8px;
+            border-bottom: 1px solid #ddd;
+            background-color: #f5f5f5;
+        }
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 12px;
+            color: #777;
+        }
+        .button {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #3c78d8;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Xác nhận đặt vé chuyến bay</h1>
+            <img src="https://i.imgur.com/AQpO8S0.png" alt="SkyFlights Logo" class="logo">
+        </div>
+        
+        <div class="booking-info">
+            <p>Kính gửi {{ user.name }},</p>
+            
+            <p>Cảm ơn bạn đã đặt vé qua dịch vụ của SkyFlights. Đặt vé của bạn đã được xác nhận.</p>
+            
+            <h3>Thông tin đặt vé</h3>
+            <table>
+                <tr>
+                    <th>Mã đặt vé:</th>
+                    <td>{{ booking.booking_reference }}</td>
+                </tr>
+                <tr>
+                    <th>Trạng thái:</th>
+                    <td>{{ booking.status }}</td>
+                </tr>
+                <tr>
+                    <th>Ngày đặt vé:</th>
+                    <td>{{ booking.booking_date.strftime('%d/%m/%Y') }}</td>
+                </tr>
+            </table>
+            
+            <h3>Thông tin chuyến bay</h3>
+            <table>
+                <tr>
+                    <th>Chuyến bay:</th>
+                    <td>{{ booking.flight.flight_number }}</td>
+                </tr>
+                <tr>
+                    <th>Từ:</th>
+                    <td>{{ booking.flight.departure_airport.city }} ({{ booking.flight.departure_airport.code }})</td>
+                </tr>
+                <tr>
+                    <th>Đến:</th>
+                    <td>{{ booking.flight.arrival_airport.city }} ({{ booking.flight.arrival_airport.code }})</td>
+                </tr>
+                <tr>
+                    <th>Ngày khởi hành:</th>
+                    <td>{{ booking.flight.departure_time.strftime('%d/%m/%Y %H:%M') }}</td>
+                </tr>
+                <tr>
+                    <th>Hạng vé:</th>
+                    <td>{{ booking.fare_class.name }}</td>
+                </tr>
+                <tr>
+                    <th>Số ghế:</th>
+                    <td>{{ booking.seat_number or 'Chưa chọn' }}</td>
+                </tr>
+            </table>
+            
+            <p>Vui lòng đến sân bay trước giờ khởi hành ít nhất 2 giờ. Hãy mang theo giấy tờ tùy thân để làm thủ tục check-in.</p>
+            
+            <p>Bạn có thể kiểm tra và quản lý đặt vé của mình bằng cách nhấp vào nút bên dưới:</p>
+            
+            <div style="text-align: center;">
+                <a href="{{ url_for('main.confirmation', reference=booking.booking_reference, _external=True) }}" class="button">Xem đặt vé của tôi</a>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>© {{ current_year }} SkyFlights. Tất cả các quyền được bảo lưu.</p>
+            <p>Đây là email tự động, vui lòng không trả lời.</p>
+        </div>
+    </div>
+</body>
+</html>

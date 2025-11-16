@@ -1,0 +1,75 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Fare Classes Management - SkyFlights{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="admin-title mb-0">Fare Classes Management</h1>
+    <a href="{{ url_for('admin.add_fare_class') }}" class="btn btn-primary">
+        <i class="fas fa-plus-circle me-2"></i>Add New Fare Class
+    </a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped datatable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Description</th>
+                        <th>Price Multiplier</th>
+                        <th>Usage</th>
+                        <th class="table-action">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for fare_class in fare_classes %}
+                    <tr>
+                        <td>{{ fare_class.id }}</td>
+                        <td>{{ fare_class.name }}</td>
+                        <td>{{ fare_class.description if fare_class.description else 'N/A' }}</td>
+                        <td>{{ "%.2f"|format(fare_class.price_multiplier) }}x</td>
+                        <td>
+                            {% set usage_count = fare_class.flight_fares|length %}
+                            {% if usage_count > 0 %}
+                                <span class="badge bg-primary">{{ usage_count }} flights</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Not in use</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group">
+                                <a href="{{ url_for('admin.edit_fare_class', fare_class_id=fare_class.id) }}" class="btn btn-sm btn-primary" data-bs-toggle="tooltip" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <form action="{{ url_for('admin.delete_fare_class', fare_class_id=fare_class.id) }}" method="POST" class="d-inline ms-1" onsubmit="return confirm('Are you sure you want to delete this fare class?');">
+                                    <button type="submit" class="btn btn-sm btn-danger btn-delete" data-bs-toggle="tooltip" title="Delete">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm mt-4">
+    <div class="card-header bg-white">
+        <h5 class="card-title mb-0">Fare Class Information</h5>
+    </div>
+    <div class="card-body">
+        <p class="text-muted">
+            Fare classes determine the pricing and services offered to passengers. Each fare class has a price multiplier that is applied to the base price of a flight to determine the final price.
+        </p>
+        <p class="mb-0">
+            <strong>Example:</strong> If a flight's base price is $100 and the "Business Class" has a price multiplier of 2.5x, the price for a Business Class ticket would be $250.
+        </p>
+    </div>
+</div>
+{% endblock %}

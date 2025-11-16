@@ -1,0 +1,122 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Airports Management - SkyFlights{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="admin-title mb-0">Airports Management</h1>
+    <a href="{{ url_for('admin.add_airport') }}" class="btn btn-primary">
+        <i class="fas fa-plus-circle me-2"></i>Add New Airport
+    </a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped datatable">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Name</th>
+                        <th>City</th>
+                        <th>Country</th>
+                        <th>Departures</th>
+                        <th>Arrivals</th>
+                        <th class="table-action">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for airport in airports %}
+                    <tr>
+                        <td>{{ airport.code }}</td>
+                        <td>{{ airport.name }}</td>
+                        <td>{{ airport.city }}</td>
+                        <td>{{ airport.country }}</td>
+                        <td>
+                            {% set departures = airport.departure_flights|length %}
+                            {% if departures > 0 %}
+                                <span class="badge bg-primary">{{ departures }}</span>
+                            {% else %}
+                                <span class="badge bg-secondary">0</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% set arrivals = airport.arrival_flights|length %}
+                            {% if arrivals > 0 %}
+                                <span class="badge bg-info">{{ arrivals }}</span>
+                            {% else %}
+                                <span class="badge bg-secondary">0</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group">
+                                <a href="{{ url_for('admin.edit_airport', airport_id=airport.id) }}" class="btn btn-sm btn-primary" data-bs-toggle="tooltip" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <form action="{{ url_for('admin.delete_airport', airport_id=airport.id) }}" method="POST" class="d-inline ms-1" onsubmit="return confirm('Are you sure you want to delete this airport?');">
+                                    <button type="submit" class="btn btn-sm btn-danger btn-delete" data-bs-toggle="tooltip" title="Delete">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">About Airport Codes</h5>
+            </div>
+            <div class="card-body">
+                <p>Airport codes are three-letter unique identifiers assigned to airports worldwide by the International Air Transport Association (IATA).</p>
+                <p class="mb-0">Examples of common airport codes:</p>
+                <ul class="mb-0">
+                    <li>JFK - John F. Kennedy International Airport (New York)</li>
+                    <li>LHR - London Heathrow Airport</li>
+                    <li>CDG - Charles de Gaulle Airport (Paris)</li>
+                    <li>SYD - Sydney Airport</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">Airport Management Tips</h5>
+            </div>
+            <div class="card-body">
+                <ul class="mb-0">
+                    <li>Airport codes should always be 3 characters and uppercase.</li>
+                    <li>Make sure to use the official IATA codes for real airports.</li>
+                    <li>You cannot delete airports that are associated with existing flights.</li>
+                    <li>Each airport must have a unique code in the system.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize DataTable
+        new DataTable('.datatable', {
+            responsive: true,
+            pageLength: 10,
+            lengthMenu: [5, 10, 25, 50, 100],
+            language: {
+                search: "_INPUT_",
+                searchPlaceholder: "Search airports..."
+            }
+        });
+    });
+</script>
+{% endblock %}

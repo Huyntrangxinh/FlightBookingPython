@@ -1,0 +1,246 @@
+{% extends "layout.html" %}
+
+{% block title %}Flight Search Results - SkyFlights{% endblock %}
+
+{% block content %}
+<section class="hero" style="background-image: url('https://images.unsplash.com/photo-1645919244054-b9c1dc654103?auto=format&fit=crop&w=1600&q=80');">
+    <div class="container hero-content">
+        <div class="row">
+            <div class="col-12">
+                <h1 class="animate-in">Flight Search Results</h1>
+                <p class="animate-in">
+                    {% if outbound_flights %}
+                        Found {{ outbound_flights|length }} outbound flights that match your criteria
+                    {% else %}
+                        No outbound flights found for your search criteria
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container mt-4">
+    <!-- Search Form Compact -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form id="flight-search-form" method="POST" action="{{ url_for('main.search') }}">
+                {{ form.hidden_tag() }}
+                <div class="row">
+                    <div class="col-12 mb-3">
+                        <div class="btn-group" role="group">
+                            <input type="radio" class="btn-check" name="trip_type" id="oneway" value="oneway" autocomplete="off" {% if form.trip_type.data == 'oneway' or form.trip_type.data is none %}checked{% endif %}>
+                            <label class="btn btn-outline-primary" for="oneway">One Way</label>
+                            
+                            <input type="radio" class="btn-check" name="trip_type" id="roundtrip" value="roundtrip" autocomplete="off" {% if form.trip_type.data == 'roundtrip' %}checked{% endif %}>
+                            <label class="btn btn-outline-primary" for="roundtrip">Round Trip</label>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group mb-2">
+                            <label for="departure_airport" class="form-label">From</label>
+                            {{ form.departure_airport(class="form-select") }}
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group mb-2">
+                            <label for="arrival_airport" class="form-label">To</label>
+                            {{ form.arrival_airport(class="form-select") }}
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group mb-2">
+                            <label for="departure_date" class="form-label">Departure Date</label>
+                            {{ form.departure_date(class="form-control", type="date") }}
+                        </div>
+                    </div>
+                    <div class="col-md-2" id="return-date-group" {% if trip_type != 'roundtrip' %}style="display: none;"{% endif %}>
+                        <div class="form-group mb-2">
+                            <label for="return_date" class="form-label">Return Date</label>
+                            {{ form.return_date(class="form-control", type="date") }}
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group mb-2">
+                            <label for="fare_class" class="form-label">Class</label>
+                            {{ form.fare_class(class="form-select") }}
+                        </div>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <div class="form-group mb-2 w-100">
+                            {{ form.submit(class="btn btn-primary w-100") }}
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Search Results -->
+    <div class="row">
+        <div class="col-lg-3">
+            <!-- Filters (Optional) -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Filters</h5>
+                </div>
+                <div class="card-body">
+                    <h6>Time of Day</h6>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" value="" id="morningFilter">
+                        <label class="form-check-label" for="morningFilter">
+                            Morning (6:00 - 12:00)
+                        </label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" value="" id="afternoonFilter">
+                        <label class="form-check-label" for="afternoonFilter">
+                            Afternoon (12:00 - 18:00)
+                        </label>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" value="" id="eveningFilter">
+                        <label class="form-check-label" for="eveningFilter">
+                            Evening (18:00 - 6:00)
+                        </label>
+                    </div>
+                    
+                    <h6>Price Range</h6>
+                    <div class="range-slider">
+                        <input type="range" class="form-range" min="0" max="1000" value="1000" id="priceRange">
+                        <div class="d-flex justify-content-between">
+                            <span>$0</span>
+                            <span>$1000+</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-9">
+            <!-- Outbound Flights -->
+            <h4 class="mb-3">Outbound Flights</h4>
+            {% if outbound_flights %}
+                {% for flight in outbound_flights %}
+                <div class="flight-card shadow-sm animate-in">
+                    <div class="flight-details">
+                        {% if flight.airline and flight.airline.logo_url %}
+                        <div class="airline-logo mb-2">
+                            <img src="{{ flight.airline.logo_url }}" alt="{{ flight.airline.name }}" height="30">
+                        </div>
+                        {% endif %}
+                        <div class="flight-time">
+                            {{ flight.departure_time.strftime('%H:%M') }} - {{ flight.arrival_time.strftime('%H:%M') }}
+                        </div>
+                        <div class="flight-path">
+                            {{ flight.departure_airport.code }} to {{ flight.arrival_airport.code }}
+                        </div>
+                        <div class="text-muted mt-2">
+                            <span class="badge bg-primary">{{ flight.flight_number }}</span>
+                            <small class="ms-2">{{ flight.departure_time.strftime('%d %b %Y') }}</small>
+                            {% if flight.airline %}
+                            <small class="ms-2">{{ flight.airline.name }}</small>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Flight pricing by fare class -->
+                    {% for flight_fare in flight.flight_fares if flight_fare.fare_class_id == fare_class.id %}
+                    <div class="flight-pricing">
+                        <div class="fare-class">{{ fare_class.name }}</div>
+                        <div class="price">${{ "%.2f"|format(flight_fare.price) }}</div>
+                        <div class="available-seats mb-2">{{ flight.available_seats(fare_class.id) }} seats left</div>
+                        <a href="{{ url_for('main.booking', flight_id=flight.id, fare_class_id=fare_class.id) }}" class="btn btn-primary">Select</a>
+                    </div>
+                    {% else %}
+                    <div class="flight-pricing">
+                        <div class="fare-class">{{ fare_class.name }}</div>
+                        <div class="price">Not Available</div>
+                        <div class="available-seats mb-2">No seats available</div>
+                        <button class="btn btn-secondary" disabled>Select</button>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i> No outbound flights found for your search criteria. Please try different dates or destinations.
+                </div>
+            {% endif %}
+
+            <!-- Return Flights (only if round trip) -->
+            {% if trip_type == 'roundtrip' %}
+                <h4 class="mt-5 mb-3">Return Flights</h4>
+                {% if return_flights %}
+                    {% for flight in return_flights %}
+                    <div class="flight-card shadow-sm animate-in">
+                        <div class="flight-details">
+                            {% if flight.airline and flight.airline.logo_url %}
+                            <div class="airline-logo mb-2">
+                                <img src="{{ flight.airline.logo_url }}" alt="{{ flight.airline.name }}" height="30">
+                            </div>
+                            {% endif %}
+                            <div class="flight-time">
+                                {{ flight.departure_time.strftime('%H:%M') }} - {{ flight.arrival_time.strftime('%H:%M') }}
+                            </div>
+                            <div class="flight-path">
+                                {{ flight.departure_airport.code }} to {{ flight.arrival_airport.code }}
+                            </div>
+                            <div class="text-muted mt-2">
+                                <span class="badge bg-primary">{{ flight.flight_number }}</span>
+                                <small class="ms-2">{{ flight.departure_time.strftime('%d %b %Y') }}</small>
+                                {% if flight.airline %}
+                                <small class="ms-2">{{ flight.airline.name }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Flight pricing by fare class -->
+                        {% for flight_fare in flight.flight_fares if flight_fare.fare_class_id == fare_class.id %}
+                        <div class="flight-pricing">
+                            <div class="fare-class">{{ fare_class.name }}</div>
+                            <div class="price">${{ "%.2f"|format(flight_fare.price) }}</div>
+                            <div class="available-seats mb-2">{{ flight.available_seats(fare_class.id) }} seats left</div>
+                            <a href="{{ url_for('main.booking', flight_id=flight.id, fare_class_id=fare_class.id) }}" class="btn btn-primary">Select</a>
+                        </div>
+                        {% else %}
+                        <div class="flight-pricing">
+                            <div class="fare-class">{{ fare_class.name }}</div>
+                            <div class="price">Not Available</div>
+                            <div class="available-seats mb-2">No seats available</div>
+                            <button class="btn btn-secondary" disabled>Select</button>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i> No return flights found for your search criteria. Please try different dates.
+                    </div>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Handle trip type selection
+        const tripTypeRadios = document.querySelectorAll('input[name="trip_type"]');
+        const returnDateGroup = document.getElementById('return-date-group');
+        
+        tripTypeRadios.forEach(radio => {
+            radio.addEventListener('change', function() {
+                if (this.value === 'roundtrip') {
+                    returnDateGroup.style.display = 'block';
+                } else {
+                    returnDateGroup.style.display = 'none';
+                    document.getElementById('return_date').value = '';
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

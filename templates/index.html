@@ -1,0 +1,230 @@
+{% extends "layout.html" %}
+
+{% block title %}FlyHigh - Where Are You Flying To?{% endblock %}
+
+{% block content %}
+<!-- Hero Section with Background Image -->
+<section class="hero" style="background-image: url('https://i.pinimg.com/736x/05/63/45/056345307771dee34e8fc6e6bf62fe62.jpg'); background-size: cover; background-position: center; height: 80vh; position: relative;">
+    <div class="container hero-content" style="position: absolute; top: 20%; left: 50%; transform: translateX(-50%); text-align: left;">
+        <h1 class="animate-in" style="color: white; font-size: 3.5rem; font-weight: bold;">Hey Buddy! Where are you FLYING to?</h1>
+        <a href="#" class="animate-in" style="color: white; text-decoration: none; display: inline-flex; align-items: center; margin-top: 20px;">
+            Explore Now <i class="fas fa-arrow-right" style="margin-left: 10px;"></i>
+        </a>
+    </div>
+</section>
+
+<!-- Search Box -->
+<div class="container" style="margin-top: -100px;">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="search-box animate-in shadow-md" style="background: white; border-radius: 20px; padding: 20px;">
+                <!-- Tabs -->
+                <ul class="nav nav-tabs" style="border-bottom: none; margin-bottom: 20px;">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#" style="color: #333; font-weight: bold; border: none; padding: 10px 20px;">
+                            <i class="fas fa-plane" style="margin-right: 5px;"></i> Flights
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" style="color: #333; border: none; padding: 10px 20px;">
+                            <i class="fas fa-hotel" style="margin-right: 5px;"></i> Hotel
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" style="color: #333; border: none; padding: 10px 20px;">
+                            <i class="fas fa-car" style="margin-right: 5px;"></i> Rent a Car
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- Search Form -->
+                <form id="flight-search-form" method="POST" action="{{ url_for('main.search') }}" style="padding: 20px;">
+                    {{ form.hidden_tag() }}
+                    <div class="row mb-3 align-items-center">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <div class="d-flex align-items-center">
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="trip_type" id="oneway" value="oneway" {% if form.trip_type.data == 'oneway' or form.trip_type.data is none %}checked{% endif %}>
+                                        <label class="form-check-label" for="oneway" style="color: #333;">One Way</label>
+                                    </div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="trip_type" id="roundtrip" value="roundtrip" {% if form.trip_type.data == 'roundtrip' %}checked{% endif %}>
+                                        <label class="form-check-label" for="roundtrip" style="color: #333;">Round Trip</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                {{ form.passengers(class="form-control", value="1", style="border: none; border-bottom: 1px solid #ddd; border-radius: 0; box-shadow: none;") }}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                {{ form.fare_class(class="form-control", value="Economy", style="border: none; border-bottom: 1px solid #ddd; border-radius: 0; box-shadow: none;") }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mb-3 align-items-center">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                {{ form.departure_airport(class="form-control", value="Hà Nội (HNC)", style="border: none; border-bottom: 1px solid #ddd; border-radius: 0; box-shadow: none;") }}
+                                <small style="color: #666;">BHN, North America, USA</small>
+                            </div>
+                        </div>
+                        <div class="col-md-1 d-flex align-items-center justify-content-center">
+                            <button id="swap-airports" class="btn btn-link" type="button" style="background: #f8f9fa; border-radius: 50%; padding: 10px;">
+                                <i class="fas fa-exchange-alt" style="color: #333;"></i>
+                            </button>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                {{ form.arrival_airport(class="form-control", value="Hà Nội (HNC)", style="border: none; border-bottom: 1px solid #ddd; border-radius: 0; box-shadow: none;") }}
+                                <small style="color: #666;">DRB, Cape Town, South Africa</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="form-group">
+                                        {{ form.departure_date(class="form-control", type="date", placeholder="dd/mm", style="border: none; border-bottom: 1px solid #ddd; border-radius: 0; box-shadow: none;") }}
+                                        <small style="color: #666;">Fri, 22 Mar</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-12" id="return-date-group" style="display: none;">
+                                    <div class="form-group">
+                                        {{ form.return_date(class="form-control", type="date", placeholder="dd/mm", style="border: none; border-bottom: 1px solid #ddd; border-radius: 0; box-shadow: none;") }}
+                                        <small style="color: #666;">Mon, 2 Apr</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-end">
+                        {{ form.submit(class="btn", value="Search Flights", style="background: #333; color: white; border-radius: 10px; padding: 10px 20px;") }}
+                        <i class="fas fa-arrow-right" style="margin-left: 10px;"></i>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Popular Destinations -->
+<div class="container my-5">
+    <h2 class="section-heading mb-4 animate-in" style="font-weight: bold;">Popular Destination</h2>
+    <div class="row">
+        <div class="col-md-4 mb-4 animate-in" data-delay="0.1">
+            <div class="destination-card" style="position: relative;">
+                <img src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=600&q=80" alt="Paris" class="img-fluid rounded" style="border-radius: 15px;">
+                <div class="destination-info" style="position: absolute; bottom: 20px; left: 20px; color: white;">
+                    <h4>Paris</h4>
+                    <p class="text-muted">France</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4 animate-in" data-delay="0.3">
+            <div class="destination-card" style="position: relative;">
+                <img src="https://images.unsplash.com/photo-1519677100203-a0e668c92439?auto=format&fit=crop&w=600&q=80" alt="New York" class="img-fluid rounded" style="border-radius: 15px;">
+                <div class="destination-info" style="position: absolute; bottom: 20px; left: 20px; color: white;">
+                    <h4>New York</h4>
+                    <p class="text-muted">USA</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4 animate-in" data-delay="0.5">
+            <div class="destination-card" style="position: relative;">
+                <img src="https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=600&q=80" alt="Tokyo" class="img-fluid rounded" style="border-radius: 15px;">
+                <div class="destination-info" style="position: absolute; bottom: 20px; left: 20px; color: white;">
+                    <h4>Tokyo</h4>
+                    <p class="text-muted">Japan</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="text-end">
+        <a href="#" style="color: #333; text-decoration: none; font-weight: bold;">Explore All <i class="fas fa-arrow-right" style="margin-left: 10px;"></i></a>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize the trip type behavior
+        const tripTypeRadios = document.querySelectorAll('input[name="trip_type"]');
+        const returnDateGroup = document.getElementById('return-date-group');
+        
+        tripTypeRadios.forEach(radio => {
+            radio.addEventListener('change', function() {
+                if (this.value === 'roundtrip') {
+                    returnDateGroup.style.display = 'block';
+                } else {
+                    returnDateGroup.style.display = 'none';
+                    document.getElementById('return_date').value = '';
+                }
+            });
+        });
+        
+        // Set initial state based on selected radio
+        const selectedTripType = document.querySelector('input[name="trip_type"]:checked');
+        if (selectedTripType && selectedTripType.value === 'oneway') {
+            returnDateGroup.style.display = 'none';
+            document.getElementById('return_date').value = '';
+        }
+        
+        // Swap airports functionality
+        const swapButton = document.getElementById('swap-airports');
+        swapButton.addEventListener('click', function() {
+            const departureSelect = document.getElementById('departure_airport');
+            const arrivalSelect = document.getElementById('arrival_airport');
+            
+            const tempValue = departureSelect.value;
+            departureSelect.value = arrivalSelect.value;
+            arrivalSelect.value = tempValue;
+        });
+
+        // Custom radio button styling
+        const radioButtons = document.querySelectorAll('.form-check-input');
+        radioButtons.forEach(radio => {
+            if (radio.checked) {
+                radio.style.backgroundColor = '#007bff';
+                radio.style.borderColor = '#007bff';
+            }
+            radio.addEventListener('change', function() {
+                radioButtons.forEach(r => {
+                    r.style.backgroundColor = '';
+                    r.style.borderColor = '';
+                });
+                if (this.checked) {
+                    this.style.backgroundColor = '#007bff';
+                    this.style.borderColor = '#007bff';
+                }
+            });
+        });
+    });
+</script>
+
+<style>
+    /* Custom radio button styling */
+    .form-check-input {
+        width: 20px;
+        height: 20px;
+        margin-right: 10px;
+        border-radius: 50%;
+        border: 2px solid #ddd;
+        appearance: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        cursor: pointer;
+    }
+    .form-check-input:checked {
+        background-color: #007bff;
+        border-color: #007bff;
+    }
+    .form-check-label {
+        cursor: pointer;
+    }
+</style>
+{% endblock %}

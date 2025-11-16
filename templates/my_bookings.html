@@ -1,0 +1,286 @@
+{% extends "layout.html" %}
+
+{% block title %}My Bookings - SkyFlights{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h2 class="mb-4">My Bookings</h2>
+    
+    {% if booking_details %}
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-white">
+                        <ul class="nav nav-tabs card-header-tabs">
+                            <li class="nav-item">
+                                <a class="nav-link active" href="#upcoming" data-bs-toggle="tab">Upcoming</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#past" data-bs-toggle="tab">Past</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#cancelled" data-bs-toggle="tab">Cancelled</a>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="card-body">
+                        <div class="tab-content">
+                            <div class="tab-pane fade show active" id="upcoming">
+                                {% set upcoming_found = false %}
+                                {% for booking in booking_details if booking.booking.status == 'confirmed' and booking.flight.departure_time > now %}
+                                    {% set upcoming_found = true %}
+                                    <div class="card mb-3 booking-card">
+                                        <div class="card-body">
+                                            <div class="row">
+                                                <div class="col-md-9">
+                                                    <div class="d-flex justify-content-between mb-3">
+                                                        <h5 class="card-title">
+                                                            {{ booking.flight.departure_airport.city }} to {{ booking.flight.arrival_airport.city }}
+                                                            <span class="badge bg-primary ms-2">{{ booking.fare_class.name }}</span>
+                                                        </h5>
+                                                        <span class="text-muted">Booking Ref: {{ booking.booking.booking_reference }}</span>
+                                                    </div>
+                                                    
+                                                    <div class="d-flex mb-3">
+                                                        <div class="me-4">
+                                                            <div class="fw-bold">{{ booking.flight.departure_time.strftime('%H:%M') }}</div>
+                                                            <div class="text-muted small">{{ booking.flight.departure_time.strftime('%d %b %Y') }}</div>
+                                                            <div>{{ booking.flight.departure_airport.code }}</div>
+                                                        </div>
+                                                        <div class="flex-grow-1 text-center pt-2">
+                                                            <div class="flight-path-line"></div>
+                                                            <div class="text-muted small">
+                                                                {% set duration = (booking.flight.arrival_time - booking.flight.departure_time).total_seconds() / 60 %}
+                                                                {% set hours = (duration / 60)|int %}
+                                                                {% set minutes = (duration % 60)|int %}
+                                                                {{ hours }}h {{ minutes }}m
+                                                            </div>
+                                                        </div>
+                                                        <div class="ms-4">
+                                                            <div class="fw-bold">{{ booking.flight.arrival_time.strftime('%H:%M') }}</div>
+                                                            <div class="text-muted small">{{ booking.flight.arrival_time.strftime('%d %b %Y') }}</div>
+                                                            <div>{{ booking.flight.arrival_airport.code }}</div>
+                                                        </div>
+                                                    </div>
+                                                    
+                                                    <div class="d-flex text-muted small">
+                                                        <div class="me-3">
+                                                            <i class="fas fa-plane me-1"></i> {{ booking.flight.flight_number }}
+                                                        </div>
+                                                        {% if booking.booking.seat_number %}
+                                                        <div class="me-3">
+                                                            <i class="fas fa-chair me-1"></i> Seat: {{ booking.booking.seat_number }}
+                                                        </div>
+                                                        {% endif %}
+                                                        <div>
+                                                            <i class="fas fa-tag me-1"></i> {{ booking.fare_class.name }} Class
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3 border-start d-flex flex-column justify-content-center text-center">
+                                                    <a href="{{ url_for('main.confirmation', reference=booking.booking.booking_reference) }}" class="btn btn-outline-primary mb-2">
+                                                        <i class="fas fa-ticket-alt me-1"></i> View Details
+                                                    </a>
+
+
+                                                    {% if booking.fare_class.name.lower() == 'business' %}
+                                                    <form method="POST" action="{{ url_for('main.cancel_booking', booking_id=booking.booking.id) }}" onsubmit="return confirm('Are you sure you want to cancel this booking?');">
+                                                        <button type="submit" class="btn btn-outline-danger w-100">
+                                                            <i class="fas fa-times-circle me-1"></i> Cancel
+                                                        </button>
+                                                    </form>
+                                                    {% else %}
+                                                    <div class="text-muted small">
+                                                        <i class="fas fa-ban me-1"></i> Cancellation not allowed for {{ booking.fare_class.name }} class
+                                                    </div>
+                                                    {% endif %}
+                                                    
+
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                                
+                                {% if not upcoming_found %}
+                                    <div class="text-center py-5">
+                                        <i class="fas fa-calendar-alt text-muted fa-4x mb-3"></i>
+                                        <h5>No Upcoming Bookings</h5>
+                                        <p class="text-muted">You don't have any upcoming flights scheduled</p>
+                                        <a href="{{ url_for('main.index') }}" class="btn btn-primary">Book a Flight</a>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="tab-pane fade" id="past">
+                                {% set past_found = false %}
+                                {% for booking in booking_details if booking.booking.status == 'confirmed' and booking.flight.departure_time <= now %}
+                                    {% set past_found = true %}
+                                    <div class="card mb-3 booking-card">
+                                        <div class="card-body">
+                                            <div class="row">
+                                                <div class="col-md-9">
+                                                    <div class="d-flex justify-content-between mb-3">
+                                                        <h5 class="card-title">
+                                                            {{ booking.flight.departure_airport.city }} to {{ booking.flight.arrival_airport.city }}
+                                                            <span class="badge bg-secondary ms-2">{{ booking.fare_class.name }}</span>
+                                                        </h5>
+                                                        <span class="text-muted">Booking Ref: {{ booking.booking.booking_reference }}</span>
+                                                    </div>
+                                                    
+                                                    <div class="d-flex mb-3">
+                                                        <div class="me-4">
+                                                            <div class="fw-bold">{{ booking.flight.departure_time.strftime('%H:%M') }}</div>
+                                                            <div class="text-muted small">{{ booking.flight.departure_time.strftime('%d %b %Y') }}</div>
+                                                            <div>{{ booking.flight.departure_airport.code }}</div>
+                                                        </div>
+                                                        <div class="flex-grow-1 text-center pt-2">
+                                                            <div class="flight-path-line"></div>
+                                                            <div class="text-muted small">
+                                                                {% set duration = (booking.flight.arrival_time - booking.flight.departure_time).total_seconds() / 60 %}
+                                                                {% set hours = (duration / 60)|int %}
+                                                                {% set minutes = (duration % 60)|int %}
+                                                                {{ hours }}h {{ minutes }}m
+                                                            </div>
+                                                        </div>
+                                                        <div class="ms-4">
+                                                            <div class="fw-bold">{{ booking.flight.arrival_time.strftime('%H:%M') }}</div>
+                                                            <div class="text-muted small">{{ booking.flight.arrival_time.strftime('%d %b %Y') }}</div>
+                                                            <div>{{ booking.flight.arrival_airport.code }}</div>
+                                                        </div>
+                                                    </div>
+                                                    
+                                                    <div class="d-flex text-muted small">
+                                                        <div class="me-3">
+                                                            <i class="fas fa-plane me-1"></i> {{ booking.flight.flight_number }}
+                                                        </div>
+                                                        {% if booking.booking.seat_number %}
+                                                        <div class="me-3">
+                                                            <i class="fas fa-chair me-1"></i> Seat: {{ booking.booking.seat_number }}
+                                                        </div>
+                                                        {% endif %}
+                                                        <div>
+                                                            <i class="fas fa-tag me-1"></i> {{ booking.fare_class.name }} Class
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3 border-start d-flex flex-column justify-content-center text-center">
+                                                    <a href="{{ url_for('main.confirmation', reference=booking.booking.booking_reference) }}" class="btn btn-outline-secondary mb-2">
+                                                        <i class="fas fa-ticket-alt me-1"></i> View Details
+                                                    </a>
+                                                    <button class="btn btn-outline-primary">
+                                                        <i class="fas fa-star me-1"></i> Rate Flight
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                                
+                                {% if not past_found %}
+                                    <div class="text-center py-5">
+                                        <i class="fas fa-history text-muted fa-4x mb-3"></i>
+                                        <h5>No Past Bookings</h5>
+                                        <p class="text-muted">You haven't completed any flights yet</p>
+                                        <a href="{{ url_for('main.index') }}" class="btn btn-primary">Book a Flight</a>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="tab-pane fade" id="cancelled">
+                                {% set cancelled_found = false %}
+                                {% for booking in booking_details if booking.booking.status == 'cancelled' %}
+                                    {% set cancelled_found = true %}
+                                    <div class="card mb-3 booking-card">
+                                        <div class="card-body">
+                                            <div class="row">
+                                                <div class="col-md-9">
+                                                    <div class="d-flex justify-content-between mb-3">
+                                                        <h5 class="card-title">
+                                                            {{ booking.flight.departure_airport.city }} to {{ booking.flight.arrival_airport.city }}
+                                                            <span class="badge bg-danger ms-2">Cancelled</span>
+                                                        </h5>
+                                                        <span class="text-muted">Booking Ref: {{ booking.booking.booking_reference }}</span>
+                                                    </div>
+                                                    
+                                                    <div class="d-flex mb-3">
+                                                        <div class="me-4">
+                                                            <div class="fw-bold">{{ booking.flight.departure_time.strftime('%H:%M') }}</div>
+                                                            <div class="text-muted small">{{ booking.flight.departure_time.strftime('%d %b %Y') }}</div>
+                                                            <div>{{ booking.flight.departure_airport.code }}</div>
+                                                        </div>
+                                                        <div class="flex-grow-1 text-center pt-2">
+                                                            <div class="flight-path-line"></div>
+                                                            <div class="text-muted small">
+                                                                {% set duration = (booking.flight.arrival_time - booking.flight.departure_time).total_seconds() / 60 %}
+                                                                {% set hours = (duration / 60)|int %}
+                                                                {% set minutes = (duration % 60)|int %}
+                                                                {{ hours }}h {{ minutes }}m
+                                                            </div>
+                                                        </div>
+                                                        <div class="ms-4">
+                                                            <div class="fw-bold">{{ booking.flight.arrival_time.strftime('%H:%M') }}</div>
+                                                            <div class="text-muted small">{{ booking.flight.arrival_time.strftime('%d %b %Y') }}</div>
+                                                            <div>{{ booking.flight.arrival_airport.code }}</div>
+                                                        </div>
+                                                    </div>
+                                                    
+                                                    <div class="d-flex text-muted small">
+                                                        <div class="me-3">
+                                                            <i class="fas fa-plane me-1"></i> {{ booking.flight.flight_number }}
+                                                        </div>
+                                                        <div>
+                                                            <i class="fas fa-tag me-1"></i> {{ booking.fare_class.name }} Class
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3 border-start d-flex flex-column justify-content-center text-center">
+                                                    <div class="text-danger mb-2">
+                                                        <i class="fas fa-times-circle me-1"></i> Cancelled
+                                                    </div>
+                                                    <div class="text-muted small">
+                                                        Cancelled on {{ booking.booking.booking_date.strftime('%d %b %Y') }}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                                
+                                {% if not cancelled_found %}
+                                    <div class="text-center py-5">
+                                        <i class="fas fa-check-circle text-muted fa-4x mb-3"></i>
+                                        <h5>No Cancelled Bookings</h5>
+                                        <p class="text-muted">You don't have any cancelled flights</p>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="card shadow-sm">
+            <div class="card-body text-center py-5">
+                <i class="fas fa-ticket-alt text-muted fa-5x mb-3"></i>
+                <h4>No Bookings Found</h4>
+                <p class="text-muted">You haven't booked any flights yet</p>
+                <a href="{{ url_for('main.index') }}" class="btn btn-primary">
+                    Book Your First Flight
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Set the current date for comparison in template
+        window.now = new Date();
+    });
+</script>
+{% endblock %}
